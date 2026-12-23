@@ -1,0 +1,6 @@
+// Ikon antarmuka: setiap kata bertanda kutip di src/ui yang namanya ada di Phosphor ikut diambil (jalur bold). Hasil: data/ikon-ui.json
+import fs from 'node:fs'; import path from 'node:path';
+const akar = path.resolve(import.meta.dirname, '..'), sumber = akar + '/node_modules/@phosphor-icons/core/assets/bold/', ada = new Set(fs.readdirSync(sumber).map((f) => f.replace('-bold.svg', ''))), nama = new Set();
+for (const f of fs.readdirSync(akar + '/src/ui')) if (f.endsWith('.js') && f !== 'kata.js') { const s = fs.readFileSync(`${akar}/src/ui/${f}`, 'utf8'); for (const m of s.matchAll(/'([a-z0-9-]+)'/g)) if (ada.has(m[1])) nama.add(m[1]); for (const m of s.matchAll(/\/\/ ikon: ([a-z0-9 -]+)/g)) for (const n of m[1].trim().split(/\s+/)) { if (ada.has(n)) nama.add(n); else { console.error('Ikon tidak ada:', n); process.exitCode = 1; } } for (const m of s.matchAll(/\bik\('([a-z0-9-]+)'\)/g)) if (!ada.has(m[1])) { console.error('Ikon tidak ada:', m[1], 'di', f); process.exitCode = 1; } }
+const o = {}; for (const n of [...nama].sort()) o[n] = [...fs.readFileSync(`${sumber}${n}-bold.svg`, 'utf8').matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join('');
+fs.writeFileSync(akar + '/data/ikon-ui.json', JSON.stringify(o)); console.log('ikon antarmuka:', Object.keys(o).length);

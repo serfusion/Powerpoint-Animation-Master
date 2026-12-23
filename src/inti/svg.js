@@ -34,7 +34,8 @@ export const kotakTeks = (p) => { const t = p.t, s = t.sisip ?? 6; return { u: 2
 function tulisan(t, K, defs) {
   const { baris } = susunBaris(t, K.F); let s = '';
   for (const b of baris) {
-    if (!b.r.length && !b.butir) continue; const jk = b.rata === 'c' ? 'middle' : b.rata === 'r' ? 'end' : 'start';
+    if ((!b.r.length && !b.butir) || (K.tanpa && (t.alinea[b.n].edit || t.edit) === K.tanpa)) continue; // K.tanpa: tulisan yang sedang disunting di tempat
+    const jk = b.rata === 'c' ? 'middle' : b.rata === 'r' ? 'end' : 'start';
     const dasar = `font-family="'${b.f}',${K.cadang || 'sans-serif'}" font-size="${N(b.u)}" font-weight="${tebalNyata(b.f, b.b) ? 700 : 400}"${t.miring ? ' font-style="italic"' : ''}${b.spasi ? ` letter-spacing="${N(b.spasi * b.u)}"` : ''}`;
     if (b.butir) s += `<circle cx="${N(b.butir.x + b.u * .28)}" cy="${N(b.y - b.u * .3)}" r="${N(b.u * .13)}" fill="${cssWarna(b.butir.c, K.pal)}"/>`;
     const isi = b.r.map((r) => (r.b && !b.b) || r.h ? `<tspan${r.b && !b.b && tebalNyata(b.f, 1) ? ' font-weight="700"' : ''}${r.h ? ` fill="${cssWarna(t.cSorot || 'a1', K.pal)}"` : ''}>${X(r.s)}</tspan>` : X(r.s)).join('');

@@ -76,8 +76,8 @@ export async function buatPptx(deck, o = {}) {
   });
   // ---- slide
   let nGrafik = 0, adaCatatan = deck.slides.some((s) => s.catatan); const G = paketDeck(deck);
-  semua.forEach((a, i) => {
-    const s = deck.slides[i], K = buatK(), peta = new Map(), lay = a.jenis === 'isi' ? 'judul' : a.jenis; K.rel('slideLayout', `../slideLayouts/slideLayout${jenis.indexOf(lay) + 1}.xml`); if (s.catatan) K.rel('notesSlide', `../notesSlides/notesSlide${i + 1}.xml`);
+  for (let i = 0; i < semua.length; i++) {
+    const a = semua[i], s = deck.slides[i], K = buatK(), peta = new Map(), lay = a.jenis === 'isi' ? 'judul' : a.jenis; K.rel('slideLayout', `../slideLayouts/slideLayout${jenis.indexOf(lay) + 1}.xml`); if (s.catatan) K.rel('notesSlide', `../notesSlides/notesSlide${i + 1}.xml`);
     const alt = (x) => (x.peran === 'grafik' ? `${polos(s.judul || '')}: ${s.grafik.kategori.map((k, n) => `${k} ${s.grafik.seri.map((q) => q.nilai[n]).join(' / ')}`).join(', ')}`.slice(0, 480) : x.peran === 'tabel' ? `${polos(s.judul || '')}: ${s.tabel.kepala.map(polos).join(', ')}`.slice(0, 480) : x.peran === 'gambar' ? polos(s.judul || '') : ''), hiasan = (x) => x.diam || ['hias', 'sambung', 'sumbu', 'ikon'].includes(x.peran);
     const isi = a.objek.map((x) => {
       const catat = (jn, isian) => (id) => peta.set(x.id, { id, jenis: jn, isi: isian });
@@ -88,8 +88,8 @@ export async function buatPptx(deck, o = {}) {
       return `<p:grpSp><p:nvGrpSpPr>${cNv(K, x.nama, { hias: hiasan(x), catat: catat('grp') })}<p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr>${letakGrup(x, K)}</p:grpSpPr>${b.map((p) => bentukXml(p, K, { hias: p.j !== 'teks' && !p.t && p.j !== 'gambar', alt: p.j === 'gambar' ? alt(x) : '' })).join('')}</p:grpSp>`;
     }).join('') + nomorXml(K, a, i + 1);
     const rc = rencanaSlide(deck, a, i, g);
-    taruh(`ppt/slides/slide${i + 1}.xml`, `${KEPALA}<p:sld ${ATR}><p:cSld><p:spTree>${TREE}${isi}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>${transisiXml(rc.transisi, { ganti: G.ganti })}${waktuXml(rc.grup, peta)}</p:sld>`, CT + 'presentationml.slide+xml'); taruh(`ppt/slides/_rels/slide${i + 1}.xml.rels`, rels(K.hub));
-  });
+    taruh(`ppt/slides/slide${i + 1}.xml`, `${KEPALA}<p:sld ${ATR}><p:cSld><p:spTree>${TREE}${isi}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>${transisiXml(rc.transisi, { ganti: G.ganti })}${waktuXml(rc.grup, peta)}</p:sld>`, CT + 'presentationml.slide+xml'); taruh(`ppt/slides/_rels/slide${i + 1}.xml.rels`, rels(K.hub)); if (o.lapor) await o.lapor((i + 1) / semua.length * .75);
+  }
   // ---- catatan pembicara
   if (adaCatatan) {
     const n = (id, tp, idx, nm, xf, isi) => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${nm}"/><p:cNvSpPr><a:spLocks noGrp="1"${tp === 'sldImg' ? ' noRot="1" noChangeAspect="1"' : ''}/></p:cNvSpPr><p:nvPr><p:ph type="${tp}"${idx ? ` idx="${idx}"` : ''}/></p:nvPr></p:nvSpPr><p:spPr>${xf}</p:spPr>${isi}</p:sp>`, ls = Math.min(5486400, R(3086100 * cx / cy)), lt = R(ls * cy / cx), kot = (x, y, w, h) => `<a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>`;

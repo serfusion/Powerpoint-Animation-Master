@@ -25,15 +25,15 @@ export function susunBaris(t, F) {
     kelompok.push({ p, u, b, f, masuk, l, lh, sela }); tinggi += sela + l.length * u * lh;
   });
   let y = t.jangkar === 't' ? t.y + (t.h - tinggi) / 2 : t.jangkar === 'b' ? t.y + t.h - tinggi : t.y;
-  for (const k of kelompok) {
+  kelompok.forEach((k, n) => {
     y += k.sela;
     k.l.forEach((b, i) => {
       const tb = k.u * k.lh, dasar = y + (k.lh < BARIS ? tb * .8 : tb - .2 * k.u), rata = k.p.rata || t.rata;
       const x = rata === 'c' ? t.x + k.masuk + (t.w - k.masuk) / 2 : rata === 'r' ? t.x + t.w : t.x + k.masuk;
-      out.push({ x, y: dasar, atas: y, tb, w: b.w, u: k.u, b: k.b, f: k.f, r: b.r, rata, c: k.p.c || t.c, spasi: t.spasi, butir: i === 0 && k.p.butir ? { x: t.x, c: k.p.butirC || k.p.c || t.c } : null });
+      out.push({ n, x, y: dasar, atas: y, tb, w: b.w, u: k.u, b: k.b, f: k.f, r: b.r, rata, c: k.p.c || t.c, spasi: t.spasi, butir: i === 0 && k.p.butir ? { x: t.x, c: k.p.butirC || k.p.c || t.c } : null });
       y += tb;
     });
-  }
+  });
   return { baris: out, tinggi };
 }
 

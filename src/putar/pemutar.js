@@ -16,7 +16,7 @@ export class Pemutar {
   constructor(wadah, o) { this.el = wadah; this.o = o; this.i = -1; this.token = 0; wadah.classList.add('pm-panggung'); this.ingat = new Map(); }
   pasang(deck) { this.henti(); this.deck = deck; this.B = bahanDeck(deck); this.ingat.clear(); this.el.style.aspectRatio = `${this.B.kanvas.w} / ${this.B.kanvas.h}`; this.hurufSiap = siapHuruf(this.B.F); return this.hurufSiap; }
   adegan(i) { let a = this.ingat.get(i); if (!a) { a = adegan(this.deck, i, this.B); this.ingat.set(i, a); } return a; }
-  K(a) { return bahanK(a, this.B.g, this.o.sumber); }
+  K(a) { return { ...bahanK(a, this.B.g, this.o.sumber), tanpa: this.tanpa }; }
   rencana(i) { return rencanaSlide(this.deck, this.adegan(i), i, this.B.g); }
   ukuran() { const r = this.el.getBoundingClientRect(); return { W: this.el.offsetWidth || r.width || 1, H: this.el.offsetHeight || r.height || 1 }; }
   henti() { this.token++; cancelAnimationFrame(this.raf); this.selesai?.(false); this.selesai = null; this.jalan = false; if (mesin && mesin.c.parentNode === this.el) mesin.c.remove(); }
@@ -30,7 +30,7 @@ export class Pemutar {
     const l = lapisSlide(a, K, i), sem = this.tersembunyi(R); for (const id of sem) l._obj.get(id).style.visibility = 'hidden'; this.R = R; this.ke = 0; const sebelum = lama ? this.i : dari; this.i = i; this.o.saatUbah?.(i);
     if (tr && o.transisi !== false && !document.hidden) { if (!(await this.transisi(sebelum, i, lama, l, tr, sem, t))) return false; } else { this.el.replaceChildren(l); } if (t !== this.token) return false; this.lapis = l; this.o.saatTampil?.(i);
     if (o.isi === false) { this.bersih(l); this.ke = Infinity; this.jalan = false; return true; }
-    while (R.grup[this.ke] && !R.grup[this.ke].klik) if (!(await this.grup(this.ke++, t))) return false; this.jalan = false; this.o.saatGrup?.(this.ke, R.grup.length); if (this.ke >= R.grup.length) this.o.saatSelesai?.(i); return true;
+    while (R.grup[this.ke] && (o.otomatis || !R.grup[this.ke].klik)) { if (o.otomatis && this.ke && !(await this.detik(220, () => 0))) return false; if (!(await this.grup(this.ke++, t))) return false; } this.jalan = false; this.o.saatGrup?.(this.ke, R.grup.length); if (this.ke >= R.grup.length) this.o.saatSelesai?.(i); return true;
   }
   async transisi(d, i, lama, l, tr, sem, t) {
     const a = this.adegan(i), K = this.K(a), k = tr.k === 'random' ? 'dissolve' : tr.k, A = d != null && this.deck.slides[d] ? this.adegan(d) : null;

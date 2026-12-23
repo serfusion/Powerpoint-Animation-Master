@@ -1,0 +1,14 @@
+PowerPoint Master memakai karya berikut.
+
+PPT Master (https://github.com/hugohe3/ppt-master), MIT, hak cipta Hugo He.
+  Rujukan gaya slide, daftar transisi, dan rumus animasi PowerPoint.
+Phosphor Icons (https://phosphoricons.com), MIT, hak cipta Phosphor Icons.
+  Ikon pada slide dan antarmuka.
+fflate (https://github.com/101arrowz/fflate), MIT, hak cipta Arjun Barrett.
+  Membaca dan menulis berkas zip.
+PDF.js (https://mozilla.github.io/pdf.js/), Apache License 2.0, hak cipta Mozilla Foundation.
+  Membaca teks dari PDF.
+Huruf dari Google Fonts, SIL Open Font License 1.1. Lisensi tiap huruf ada di folder huruf/lisensi pada kode sumber.
+Geist, SIL Open Font License 1.1, hak cipta Vercel. Inter, SIL Open Font License 1.1, hak cipta Rasmus Andersson.
+
+PowerPoint adalah merek Microsoft. Alat ini bukan produk Microsoft dan tidak berafiliasi dengan Microsoft.
