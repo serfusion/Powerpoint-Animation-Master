@@ -1,0 +1,70 @@
+{
+ "catatan.md": [
+  "sampul:Resep Sukses Warung",
+  "poin:Tiga hal penting[3]",
+  "penutup:Terima kasih"
+ ],
+ "data.xlsx": [
+  "sampul:Data",
+  "grafik:Omzet 2026(garis 2x8)",
+  "grafik:Porsi(donat 1x4)",
+  "grafik:Penjualan: 8 teratas(kolom 1x8)",
+  "grafik:Karyawan: 8 teratas(kolom 1x8)",
+  "penutup:Terima kasih"
+ ],
+ "koperasi.docx": [
+  "sampul:Rencana Koperasi Tani Makmur",
+  "poin:Latar belakang[4]*",
+  "poin:Tujuan[3]",
+  "langkah:Tahapan kerja[4]",
+  "grafik:Perkiraan pendapatan(kolom 1x4)",
+  "teks:Lokasi gudang+g",
+  "penutup:Terima kasih"
+ ],
+ "koperasi.pdf": [
+  "sampul:Rencana Koperasi Tani Makmur",
+  "poin:Latar belakang[4]*",
+  "poin:Tujuan[3]",
+  "langkah:Tahapan kerja[4]",
+  "grafik:Perkiraan pendapatan(kolom 1x4)",
+  "teks:Lokasi gudang",
+  "penutup:Terima kasih"
+ ],
+ "makalah.docx": [
+  "sampul:Makalah pencemaran air sungai",
+  "agenda:Yang akan dibahas[3]",
+  "bab:Pendahuluan",
+  "poin:Latar Belakang[3]*",
+  "poin:Tujuan[3]",
+  "bab:Pembahasan",
+  "poin:Hasil pengukuran[3]*",
+  "bab:Kesimpulan",
+  "penutup:Terima kasih"
+ ],
+ "makalah.pdf": [
+  "sampul:Makalah pencemaran air sungai",
+  "agenda:Yang akan dibahas[3]",
+  "bab:Pendahuluan",
+  "poin:Latar Belakang[3]*",
+  "poin:Tujuan[3]",
+  "bab:Pembahasan",
+  "poin:Hasil pengukuran[3]*",
+  "bab:Kesimpulan",
+  "penutup:Terima kasih"
+ ],
+ "pelatihan.pptx": [
+  "sampul:Pelatihan Guru Digital",
+  "poin:Mengapa perlu[3]*",
+  "bab:Bagian dua",
+  "grafik:Jumlah peserta(garis 1x5)",
+  "tabel:Biaya",
+  "teks:Suasana kelas+g",
+  "poin:Tiga dukungan[3]",
+  "penutup:Terima kasih"
+ ],
+ "suara.csv": [
+  "sampul:Suara",
+  "grafik:Suara(kolom 1x3)",
+  "penutup:Terima kasih"
+ ]
+}

@@ -213,6 +213,7 @@ export function jalurBusur(x, y, d, r, a0, a1, o) { const dd = busurD(d / 2, d /
 // ---- GRAFIK dan TABEL
 function grafik(k, s, A) {
   const out = [], ket = ada(s.sorot) || ada(s.sorotJ), lebar = !k.tegak && !k.kotakan, wK = ket && lebar ? A.w * .32 : 0, hK = ket && !lebar ? 210 * k.s : 0, G = { x: A.x, y: A.y, w: A.w - (wK ? wK + 44 * k.s : 0), h: A.h - (hK ? hK + 26 * k.s : 0) };
+  const nm = s.grafik.seri[0]?.nama || ''; if (s.grafik.seri.length === 1 && /\(.+\)/.test(nm) && !['donat', 'pai'].includes(s.grafik.jenis)) { const u = 24 * k.s * k.z, h = u * 1.3; out.push(objek('Satuan', 'teks', [teks(G.x, G.y, G.w, h, nm, { u, c: 'fg2', jangkar: 't', edit: 'grafik.seri.0.nama' })], { urut: 1, bareng: 1 })); G.y += h + 12 * k.s; G.h -= h + 12 * k.s; }
   const gr = gambarGrafik(k, s.grafik, G); out.push({ ...objek('Grafik', 'grafik', gr.bentuk, { urut: 1 }), x: G.x, y: G.y, w: G.w, h: G.h, grafik: { ...s.grafik, opsi: gr.opsi } });
   if (ket) {
     const x = lebar ? A.x + A.w - wK : A.x, y = lebar ? A.y : A.y + A.h - hK, w = lebar ? wK : A.w, h = lebar ? A.h : hK, p = padatIsi(k) * k.s, W = k.g.warnaKartu(k, 0, { utama: lebar }), a = [{ isi: s.sorotJ, maks: (lebar ? 84 : 54) * k.s * k.z, min: 32 * k.s, b: 1, f: 'j', c: W.a || (lebar ? W.j : 'a1'), lh: 1.05, edit: 'sorotJ' }, { isi: s.sorot, maks: 32 * k.s * k.z, min: 19 * k.s, c: W.j, lh: 1.35, jarak: 14 * k.s, edit: 'sorot' }], t = skalaBersama([{ w: w - 2 * p, h: h - 1.6 * p, a }], k.F);

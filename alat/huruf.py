@@ -75,13 +75,13 @@ def namai(f, keluarga, tebal):
 
 
 def seragam(f):
-    """Tinggi baris yang sama di hhea, typo, dan win: PowerPoint Windows, Mac, dan LibreOffice memakai tabel yang berbeda."""
+    """Tinggi baris semua huruf disamakan menjadi 1,2 x ukuran di hhea, typo, dan win.
+
+    PowerPoint Windows, Mac, dan LibreOffice membaca tabel yang berbeda; dengan angka yang sama di semuanya, jarak baris di
+    berkas .pptx persis seperti di pratinjau (lihat BARIS di src/inti/bentuk.js)."""
     hh, os2 = f['hhea'], f['OS/2']
-    if os2.fsSelection & 0x80:
-        naik, turun, sela = os2.sTypoAscender, -os2.sTypoDescender, os2.sTypoLineGap
-    else:
-        naik, turun, sela = hh.ascent, -hh.descent, hh.lineGap
-    naik, turun = naik + sela // 2, turun + sela - sela // 2
+    upm = f['head'].unitsPerEm
+    naik, turun = round(.96 * upm), round(.24 * upm)
     hh.ascent, hh.descent, hh.lineGap = naik, -turun, 0
     os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = naik, -turun, 0
     os2.usWinAscent, os2.usWinDescent = naik, turun
