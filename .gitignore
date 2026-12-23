@@ -1,0 +1,5 @@
+node_modules/
+hasil/
+.uji/
+*.log
+.DS_Store

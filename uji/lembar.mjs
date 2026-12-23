@@ -1,0 +1,16 @@
+// Lembar contoh: node uji/lembar.mjs <folder hasil> [gaya,gaya] [kanvas] [palet] [kolom]
+import { build } from 'esbuild'; import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { DECK } from './contoh.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright'), akar = path.resolve(import.meta.dirname, '..'), [, , tujuan = '/tmp/lembar', pilih = '', kanvas = '169', palet = '0', kolom = '6'] = process.argv;
+fs.mkdirSync(tujuan, { recursive: true }); const jadi = path.join(tujuan, '_inti.mjs');
+await build({ stdin: { contents: `export * from '${akar}/src/susun/deck.js';export * from '${akar}/src/gaya/indeks.js';export * from '${akar}/src/inti/svg.js';`, resolveDir: akar }, bundle: true, format: 'esm', outfile: jadi, platform: 'node', logLevel: 'error' });
+const M = await import(jadi + '?' + Date.now()), ik = Object.fromEntries(['bold', 'fill', 'duotone'].map((v) => [v, JSON.parse(fs.readFileSync(`${akar}/data/ikon/${v}.json`))]));
+const muka = fs.readdirSync(`${akar}/huruf`).filter((f) => f.endsWith('.woff2')).map((f) => { const [k, t] = f.replace('.woff2', '').split('-'), H = JSON.parse(fs.readFileSync(`${akar}/data/huruf.json`)), n = Object.keys(H).find((x) => x.replace(/ /g, '') === k); return `@font-face{font-family:'${n}';src:url(file://${akar}/huruf/${f});font-weight:${t === 'Bold' ? 700 : 400}}`; }).join('');
+const daftar = M.GAYA.filter((g) => !pilih || pilih.split(',').includes(g.id)), b = await chromium.launch(), kol = +kolom;
+await Promise.all(daftar.map(async (g) => {
+  const deck = { ...DECK, gaya: g.id, kanvas, palet: +palet }, A = M.susunDeck(deck), sesak = [];
+  const kotak = A.map((a, i) => { if (!a.muat) sesak.push(`${i + 1}:${a.tipe}`); const lewat = a.objek.filter((o) => !o.nama.startsWith('!!') && !['hias', 'sambung', 'sumbu'].includes(o.peran) && (o.x < -2 || o.y < -2 || o.x + o.w > a.w + 2 || o.y + o.h > a.h + 2)).map((o) => o.nama); if (lewat.length) sesak.push(`${i + 1}:${a.tipe} keluar ${lewat}`); const n = a.nomor ? M.isiSvg([{ j: 'teks', x: a.nomor.x, y: a.nomor.y, w: a.nomor.w, h: a.nomor.h, alinea: [{ isi: [{ s: String(i + 1) }] }], f: a.nomor.f || 'i', u: a.nomor.u, b: 0, c: a.nomor.c, rata: a.nomor.rata, jangkar: 't', lh: 1.2, spasi: 0, jarak: 0 }], { pal: a.kit.pal, F: a.kit.F }) : ''; return M.svgSlide(a, { pal: a.kit.pal, F: a.kit.F, ikonGaya: g.ikonGaya, ikon: (x, v) => ik[v][x] || (console.log('ikon tidak ada', x), null), gambar: () => null }).replace('</svg>', n + '</svg>'); });
+  const h = await b.newPage({ viewport: { width: kanvas === '169' || kanvas === '43' ? 2000 : 2000, height: 1000 } }); const f = path.join(tujuan, `${g.id}-${kanvas}-${palet}.html`);
+  fs.writeFileSync(f, `<!doctype html><meta charset=utf8><style>${muka}body{margin:0;background:#888;display:grid;grid-template-columns:repeat(${kol},1fr);gap:10px;padding:10px;font:20px sans-serif}svg{display:block;width:100%;overflow:hidden}</style>${kotak.join('')}`);
+  await h.goto('file://' + f); await h.evaluate(() => document.fonts.ready); await h.screenshot({ path: path.join(tujuan, `${g.id}-${kanvas}-${palet}.png`), fullPage: true }); await h.close(); console.log(g.id, sesak.length ? 'SESAK ' + sesak.join(' | ') : 'ok');
+}));
+await b.close();

@@ -1,0 +1,22 @@
+{
+  "name": "powerpoint-master",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PowerPoint Master: teks menjadi PowerPoint asli dengan transisi dan animasi, langsung di peramban",
+  "scripts": {
+    "build": "node bangun.mjs",
+    "uji": "node uji/jalan.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "pdfjs-dist": "^6.0.0",
+    "@fontsource-variable/geist": "^5.0.0",
+    "@fontsource-variable/inter": "^5.0.0"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
+    "esbuild": "^0.28.0"
+  }
+}
