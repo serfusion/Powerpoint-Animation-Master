@@ -1,10 +1,11 @@
 // Tata letak: isi slide -> objek-objek siap gambar. Ukuran tulisan sengaja besar; yang tidak muat dipindah ke slide lanjutan.
 import { kotak, bulat, garis, teks, ikon, gambar, jalur, pra, objek, acak, skalaBentuk } from '../inti/bentuk.js';
 import { bungkus, pas, polos, tinggiTeks, kataTerpanjang, lebarHuruf, uraiGaya, seimbang } from '../inti/ukur.js';
-import { diAtas } from '../inti/warna.js';
+import { diAtas, hexWarna, kontras } from '../inti/warna.js';
 import { busurD } from '../gaya/alat.js';
 import { aks } from '../gaya/dasar.js';
 import { gambarGrafik } from './grafik.js';
+import { hindari, jagaKontras } from './jaga.js';
 
 export const KANVAS = {
   169: { w: 1280, h: 720, emu: 9525, n: { id: 'Layar lebar 16:9', en: 'Widescreen 16:9' } },
@@ -15,23 +16,26 @@ export const KANVAS = {
 };
 export const TIPE = ['sampul', 'bab', 'agenda', 'poin', 'langkah', 'linimasa', 'banding', 'angka', 'grafik', 'tabel', 'kutipan', 'teks', 'gambar', 'siklus', 'piramida', 'corong', 'matriks', 'pusat', 'penutup'];
 
+// Warna grafik: aksen yang hampir menyatu dengan latar (mis. kuning di atas putih) dipakai paling akhir.
+const urutGrafik = (W, pal) => { const c = (a) => kontras(hexWarna(a, pal), pal.bg), kuat = W.filter((a) => c(a) >= 1.75); return [...kuat, ...W.filter((a) => !kuat.includes(a)).sort((a, b) => c(b) - c(a))]; };
 export function buatKit(g, pal, kanvas, F, o = {}) {
   const { w: W, h: H } = kanvas, s = Math.sqrt(W * H / 921600), z = o.besar || 1, tegak = H > W * 1.12, kotakan = !tegak && W / H < 1.2;
   const m = Math.round(Math.min(72 * s, W * .068));
-  return { W, H, s, z, m, tegak, kotakan, g, pal, F, nomor: 0, total: 1, maju: 0, u: { judul: g.judul.u * s * z, sub: 31 * s * z, isi: 27 * s * z, kecil: 21 * s * z, label: 19 * s * z, min: 20 * s }, ...o };
+  return { W, H, s, z, m, tegak, kotakan, g, pal, F, warnaGrafik: urutGrafik(g.grafik.warna, pal), nomor: 0, total: 1, maju: 0, u: { judul: g.judul.u * s * z, sub: 31 * s * z, isi: 27 * s * z, kecil: 21 * s * z, label: 19 * s * z, min: 20 * s }, ...o };
 }
 const padatIsi = (k) => k.g.padatIsi ?? Math.max(k.g.padat, 24), tengah = (A, h, r = .4) => A.y + Math.max(0, (A.h - h) * r);
 const T = (isi, o = {}) => ({ isi: isi ?? '', ...o });
 const ada = (x) => polos(x ?? '').trim() !== '';
 
 // Kecilkan bersama: satu skala untuk semua kotak supaya ukuran tulisan antar-kartu sama.
+const ukuranAl = (x, t) => Math.round((x.min + (x.maks - x.min) * t) * 10) / 10;
 function skalaBersama(daftar, F, batas) {
   let t = 1; const ukur = (t) => daftar.every((d) => {
-    let h = 0; for (const a of d.a) { if (!ada(a.isi)) continue; const u = a.min + (a.maks - a.min) * t, f = F[a.f || 'i']; if (kataTerpanjang(a.isi, f, a.b, u) > d.w) return false; h += (h ? (a.jarak || 0) : 0) + tinggiTeks(a.isi, { f, b: a.b, u, w: d.w, lh: a.lh || 1.25 }); } return h <= d.h + 1;
+    let h = 0; for (const a of d.a) { if (!ada(a.isi)) continue; const u = ukuranAl(a, t), f = F[a.f || 'i']; if (kataTerpanjang(a.isi, f, a.b, u) > d.w) return false; h += (h ? (a.jarak || 0) : 0) + tinggiTeks(a.isi, { f, b: a.b, u, w: d.w, lh: a.lh || 1.25 }); } return h <= d.h + 1;
   });
   while (t > 0 && !ukur(t)) t -= .05; return { t: Math.max(0, t), muat: ukur(Math.max(0, t)) };
 }
-const alinea = (a, t) => a.filter((x) => ada(x.isi)).map((x) => ({ isi: x.isi, u: Math.round((x.min + (x.maks - x.min) * t) * 10) / 10, b: x.b || 0, f: x.f, c: x.c, lh: x.lh, jarak: x.jarak, edit: x.edit }));
+const alinea = (a, t) => a.filter((x) => ada(x.isi)).map((x) => ({ isi: x.isi, u: ukuranAl(x, t), b: x.b || 0, f: x.f, c: x.c, lh: x.lh, jarak: x.jarak, edit: x.edit }));
 const tinggiAlinea = (k, al, w) => al.reduce((n, a, i) => n + (i ? a.jarak || 0 : 0) + tinggiTeks(a.isi, { f: k.F[a.f || 'i'], b: a.b, u: a.u, w, lh: a.lh || 1.25 }), 0);
 
 // ---- judul slide: letaknya sama di semua slide isi
@@ -47,7 +51,7 @@ function kepala(k, s, out) {
   out.push(objek('Judul', 'judul', [t], { ph: 'title', urut: 0 }));
   return y + h + (j.jarak ?? 34) * k.s;
 }
-const wilayah = (k, y) => ({ x: k.m, y, w: k.W - 2 * k.m, h: k.H - y - k.m * (k.g.bawah ?? .92) });
+const wilayah = (k, y) => ({ x: k.m, y, w: k.W - 2 * k.m, h: k.H - y - Math.max(k.m * (k.g.bawah ?? .92), (k.g.alas || 0) * k.s) });
 
 // ---- potongan umum
 function isiKartu(k, x, y, w, h, b, i, t, o = {}) {
@@ -192,15 +196,15 @@ const ANGKA = {
     }
     const P = petak(n, { ...A, h: n <= 4 && !k.tegak && !k.kotakan && n !== 4 ? Math.min(A.h, 400 * k.s) : A.h }, k, sela), p = k.g.padat * 1.05 * k.s; if ((k.tegak || k.kotakan) && P[0].w / P[0].h > 2.1) return ANGKA.lebar(k, s, P, p); const w = P[0].w - 2 * p, hAng = Math.min(P[0].h * .46, 130 * k.s), geser = n <= 3 && !k.tegak && !k.kotakan ? (A.h - P[0].h) * .4 : 0;
     const uA = Math.min(...s.butir.map((b, i) => pas(b.n, { f: k.F[k.g.angka.f], b: 1, w: P[i].w - 2 * p, h: hAng, max: k.g.angka.u * k.s * k.z, min: 40 * k.s, lh: 1, baris: 1 }).u));
-    const a = s.butir.map((b, i) => { const W = k.g.warnaKartu(k, i, {}); return [{ isi: b.j, maks: 34 * k.s * k.z, min: 20 * k.s, b: 1, c: W.j, lh: 1.2, edit: `butir.${i}.j` }, { isi: b.d, maks: 28 * k.s * k.z, min: 17.5 * k.s, c: W.d, lh: 1.3, jarak: 5 * k.s, edit: `butir.${i}.d` }]; });
+    const a = s.butir.map((b, i) => { const W = k.g.warnaKartu(k, i, { angka: true }); return [{ isi: b.j, maks: 34 * k.s * k.z, min: 20 * k.s, b: 1, c: W.j, lh: 1.2, edit: `butir.${i}.j` }, { isi: b.d, maks: 28 * k.s * k.z, min: 17.5 * k.s, c: W.d, lh: 1.3, jarak: 5 * k.s, edit: `butir.${i}.d` }]; });
     const t = skalaBersama(a.map((x, i) => ({ w: P[i].w - 2 * p, h: P[i].h - 2 * p - uA * 1.05 - 10 * k.s, a: x })), k.F);
-    return { muat: t.muat, o: s.butir.map((b, i) => { const q = P[i], W = k.g.warnaKartu(k, i, {}), al = alinea(a[i], t.t), hT = tinggiAlinea(k, al, q.w - 2 * p), blok = uA * 1.05 + 10 * k.s + hT, y0 = q.y + geser + Math.max(p, (q.h - blok) / 2); return objek('Angka ' + (i + 1), 'angka', [k.g.kartu(k, q.x, q.y + geser, q.w, q.h, i, { angka: true }), teks(q.x + p, y0, q.w - 2 * p, uA * 1.05, [T(b.n, { u: uA, b: 1, f: k.g.angka.f, c: W.a || k.g.angka.c(i), lh: 1, edit: `butir.${i}.n` })], { jangkar: 't' }), teks(q.x + p, y0 + uA * 1.05 + 10 * k.s, q.w - 2 * p, q.y + geser + q.h - p * .5 - (y0 + uA * 1.05 + 10 * k.s), al)], { urut: i + 1 }); }) };
+    return { muat: t.muat, o: s.butir.map((b, i) => { const q = P[i], W = k.g.warnaKartu(k, i, { angka: true }), al = alinea(a[i], t.t), hT = tinggiAlinea(k, al, q.w - 2 * p), blok = uA * 1.05 + 10 * k.s + hT, y0 = q.y + geser + Math.max(p, (q.h - blok) / 2); return objek('Angka ' + (i + 1), 'angka', [k.g.kartu(k, q.x, q.y + geser, q.w, q.h, i, { angka: true }), teks(q.x + p, y0, q.w - 2 * p, uA * 1.05, [T(b.n, { u: uA, b: 1, f: k.g.angka.f, c: W.a || k.g.angka.c(i), lh: 1, edit: `butir.${i}.n` })], { jangkar: 't' }), teks(q.x + p, y0 + uA * 1.05 + 10 * k.s, q.w - 2 * p, q.y + geser + q.h - p * .5 - (y0 + uA * 1.05 + 10 * k.s), al)], { urut: i + 1 }); }) };
   },
   // kartu lebar (layar tegak/persegi): angka besar di kiri, keterangan di kanan
   lebar(k, s, P, p) {
     const sela = 26 * k.s, pk = Math.max(p, 20 * k.s), wA = (P[0].w - 2 * pk - sela) * .5, wT = P[0].w - 2 * pk - sela - wA, uA = Math.min(...s.butir.map((b, i) => pas(b.n, { f: k.F[k.g.angka.f], b: 1, w: wA, h: P[i].h - 24 * k.s, max: k.g.angka.u * 1.2 * k.s * k.z, min: 40 * k.s, lh: 1, baris: 1 }).u));
-    const a = s.butir.map((b, i) => { const W = k.g.warnaKartu(k, i, {}); return [{ isi: b.j, maks: 36 * k.s * k.z, min: 20 * k.s, b: 1, c: W.j, lh: 1.18, edit: `butir.${i}.j` }, { isi: b.d, maks: 29 * k.s * k.z, min: 17.5 * k.s, c: W.d, lh: 1.3, jarak: 6 * k.s, edit: `butir.${i}.d` }]; }), t = skalaBersama(a.map((x, i) => ({ w: wT, h: P[i].h - 28 * k.s, a: x })), k.F);
-    return { muat: t.muat, o: s.butir.map((b, i) => { const q = P[i], W = k.g.warnaKartu(k, i, {}); return objek('Angka ' + (i + 1), 'angka', [k.g.kartu(k, q.x, q.y, q.w, q.h, i, { angka: true }), teks(q.x + pk, q.y + 10 * k.s, wA, q.h - 20 * k.s, [T(b.n, { u: uA, b: 1, f: k.g.angka.f, c: W.a || k.g.angka.c(i), lh: 1, edit: `butir.${i}.n` })], { jangkar: 't' }), teks(q.x + pk + wA + sela, q.y + 10 * k.s, wT, q.h - 20 * k.s, alinea(a[i], t.t), { jangkar: 't' })], { urut: i + 1 }); }) };
+    const a = s.butir.map((b, i) => { const W = k.g.warnaKartu(k, i, { angka: true }); return [{ isi: b.j, maks: 36 * k.s * k.z, min: 20 * k.s, b: 1, c: W.j, lh: 1.18, edit: `butir.${i}.j` }, { isi: b.d, maks: 29 * k.s * k.z, min: 17.5 * k.s, c: W.d, lh: 1.3, jarak: 6 * k.s, edit: `butir.${i}.d` }]; }), t = skalaBersama(a.map((x, i) => ({ w: wT, h: P[i].h - 28 * k.s, a: x })), k.F);
+    return { muat: t.muat, o: s.butir.map((b, i) => { const q = P[i], W = k.g.warnaKartu(k, i, { angka: true }); return objek('Angka ' + (i + 1), 'angka', [k.g.kartu(k, q.x, q.y, q.w, q.h, i, { angka: true }), teks(q.x + pk, q.y + 10 * k.s, wA, q.h - 20 * k.s, [T(b.n, { u: uA, b: 1, f: k.g.angka.f, c: W.a || k.g.angka.c(i), lh: 1, edit: `butir.${i}.n` })], { jangkar: 't' }), teks(q.x + pk + wA + sela, q.y + 10 * k.s, wT, q.h - 20 * k.s, alinea(a[i], t.t), { jangkar: 't' })], { urut: i + 1 }); }) };
   },
   cincin(k, s, A) {
     const n = s.butir.length, v = s.butir.map((b) => persen(b.n)); if (n < 2 || n > 4 || v.some((x) => x == null) || k.tegak) return ANGKA.kartu(k, s, A);
@@ -253,8 +257,8 @@ function lapis(k, s, A, corong) {
 }
 const bola = (k, s, cx, cy, d) => { const pt = s.pusat || s.judul, c = 'a1'; return objek('Pusat', 'butir', [bulat(cx - d / 2, cy - d / 2, d, d, { isi: c + '/22' }), bulat(cx - d * .41, cy - d * .41, d * .82, d * .82, { isi: c }), teks(cx - d * .33, cy - d * .33, d * .66, d * .66, [T(pt, { u: pas(pt, { f: k.F.j, b: 1, w: d * .66, h: d * .6, max: 40 * k.s, min: 19 * k.s, lh: 1.12 }).u, b: 1, f: 'j', c: diAtas(c, k.pal), lh: 1.12, edit: s.pusat ? 'pusat' : 'judul' })], { rata: 'c', jangkar: 't' })], { urut: .5 }); };
 function pusatTegak(k, s, A) {
-  const n = s.butir.length, d = Math.min(A.h * .3, 280 * k.s), cx = A.x + A.w / 2, sela = k.g.sela * k.s, tb = 44 * k.s, y = A.y + d + tb, k2 = { ...k, tegak: false, kotakan: true }, h = POIN.kisi(k2, s, { x: A.x, y, w: A.w, h: A.h - d - tb });
-  const atas = h.o.filter((o) => Math.abs(o.y - h.o[0].y) < 4).map((o) => [o.x + o.w / 2, o.y]), sb = objek('Sambungan', 'sambung', atas.map(([x, yy], i) => garis(cx + (x - cx) * .22, A.y + d * .97, cx + (x - cx) * .8, yy - 6 * k.s, { garis: aks(i), tebal: 3.5 * k.s })), { urut: .8 });
+  const n = s.butir.length, d = Math.min(A.h * .3, 280 * k.s), cx = A.x + A.w / 2, sela = k.g.sela * k.s, tb = 44 * k.s, y = A.y + d + tb, k2 = { ...k, tegak: false, kotakan: true }, A2 = { x: A.x, y, w: A.w, h: A.h - d - tb }, h = POIN.kisi(k2, s, A2), P = petak(n, A2, k2, sela).filter((q, i, L) => Math.abs(q.y - L[0].y) < 1);
+  const yA = Math.min(...h.o.slice(0, P.length).map((o) => o.y)), atas = P.map((q) => [q.x + q.w / 2, yA]), sb = objek('Sambungan', 'sambung', atas.map(([x, yy], i) => garis(cx + (x - cx) * .22, A.y + d * .97, cx + (x - cx) * .8, yy - 6 * k.s, { garis: aks(i), tebal: 3.5 * k.s })), { urut: .8 });
   return { muat: h.muat && n <= 8, o: [bola(k, s, cx, A.y + d / 2, d), ...(atas.length < 3 ? [sb] : []), ...h.o] };
 }
 function pusat(k, s, A) {
@@ -267,7 +271,7 @@ function pusat(k, s, A) {
 
 // ---- KUTIPAN, TEKS, GAMBAR
 function kutipan(k, s) {
-  const g = k.g, B = g.kutipan?.(k) || { x: k.m * 1.3, y: k.H * .2, w: k.W - 2.6 * k.m, h: k.H * .62 }, c = B.c || 'fg', q = B.tanda === false ? 0 : 96 * k.s, u = pas(s.teks, { f: k.F.j, b: B.b ?? g.judul.b, w: B.w, h: B.h - q - 80 * k.s, max: 66 * k.s * k.z, min: 28 * k.s, lh: 1.22 }), lb = seimbang(s.teks, { f: k.F.j, b: B.b ?? g.judul.b, u: u.u, w: B.w }), blok = q + u.h + (ada(s.oleh) ? 76 * k.s : 0), y = B.y + (B.h - blok) / 2, out = [];
+  const g = k.g, B = g.kutipan?.(k) || { x: k.m * 1.3, y: k.H * .2, w: k.W - 2.6 * k.m, h: k.H * .62 }, c = B.c || 'fg', q = B.tanda === false ? 0 : 96 * k.s, u = pas(s.teks, { f: k.F.j, b: B.b ?? g.judul.b, w: B.w, h: B.h - q - 80 * k.s, max: 66 * k.s * k.z, min: 28 * k.s, lh: 1.22 }), lb = seimbang(s.teks, { f: k.F.j, b: B.b ?? g.judul.b, u: u.u, w: B.w, maks: 12 }), blok = q + u.h + (ada(s.oleh) ? 76 * k.s : 0), y = B.y + (B.h - blok) / 2, out = [];
   if (q) out.push(objek('Tanda kutip', 'hias', g.kutip(k, B.rata === 'c' ? B.x + B.w / 2 - q * .5 : B.x - 6 * k.s, y - 10 * k.s, q, c), { urut: 0 }));
   out.push(objek('Kutipan', 'kutip', [teks(B.rata === 'c' ? B.x + (B.w - lb) / 2 : B.x, y + q, lb, u.h + 8 * k.s, s.teks, { f: 'j', b: B.b ?? g.judul.b, u: u.u, c, lh: 1.22, rata: B.rata || 'l', edit: 'teks' })], { urut: 1, ph: 'title' }));
   if (ada(s.oleh)) out.push(objek('Sumber kutipan', 'butir', [teks(B.x, y + q + u.h + 30 * k.s, B.w, 44 * k.s, '\u2014 ' + polos(s.oleh), { u: 28 * k.s * k.z, c: B.c2 || 'fg2', b: 1, rata: B.rata || 'l', edit: 'oleh' })], { urut: 2 }));
@@ -319,14 +323,14 @@ export function variasiTersedia(k, s) {
 }
 export function susunSlide(k, s, ke = 0) {
   const t = s.tipe, jenis = t === 'sampul' ? 'sampul' : t === 'bab' ? 'bab' : t === 'penutup' ? 'penutup' : t === 'kutipan' ? 'kutipan' : 'isi', out = []; let hasil;
-  const kk = k.kotakan && jenis !== 'isi' ? { ...k, tegak: true, kotakan: false, persegi: true } : k, kecil = k.kotakan && !k.g.utuh ? { sampul: [.72, k.W - k.m * .6, k.m * .3], bab: [.8, k.W * .7, k.H], penutup: [.86, k.W * .4, k.H] }[jenis] : null, lt = k.g.latar(kk, jenis, s), ph = (k.g.pahlawan(kk, jenis, ke, s) || []).filter(Boolean).map((p) => objek('!!' + p.kunci, 'hias', kecil ? p.bentuk.flat(9).filter(Boolean).map((q) => skalaBentuk(q, ...(jenis !== 'sampul' && q.y + q.h / 2 < k.H * .45 ? [.8, k.W - k.m * .6, k.m * .3] : kecil))) : p.bentuk, { morf: p.kunci, diam: 1 }));
+  const kk = k.kotakan && jenis !== 'isi' ? { ...k, tegak: true, kotakan: false, persegi: true } : k, kecil = k.kotakan && !k.g.utuh ? { sampul: [.72, k.W - k.m * .6, k.m * .3], bab: [.8, k.W * .7, k.H], penutup: [.86, k.W * .4, k.H] }[jenis] : null, lt = k.g.latar(kk, jenis, s), ph = (k.g.pahlawan(kk, jenis, ke, s) || []).filter(Boolean).map((p) => objek('!!' + p.kunci, 'hias', kecil ? p.bentuk.flat(9).filter(Boolean).map((q) => skalaBentuk(q, ...(jenis !== 'sampul' && q.y + q.h / 2 < k.H * .45 ? [.8, k.W - k.m * .6, k.m * .3] : kecil))) : p.bentuk, { morf: p.kunci, diam: 1, alas: p.alas, kel: p.kel }));
   if (t === 'sampul') hasil = sampul(kk, s); else if (t === 'penutup') hasil = sampul(kk, s, true); else if (t === 'bab') hasil = bab(kk, s); else if (t === 'kutipan') hasil = kutipan(kk, s);
   else {
     const y = kepala(k, s, out), A = wilayah(k, y), v = variasiTersedia(k, s), pilih = v[(((s.varian ?? ke) % v.length) + v.length) % v.length];
     if (s.gambar) hasil = bergambar(k, s, A); else if (t === 'poin') hasil = POIN[pilih](k, s, A); else if (t === 'langkah') hasil = (LANGKAH[pilih] || LANGKAH.alur)(k, s, A); else if (t === 'linimasa') hasil = linimasa(k, s, A); else if (t === 'banding') hasil = banding(k, s, A); else if (t === 'angka') hasil = (ANGKA[pilih] || ANGKA.kartu)(k, s, A); else if (t === 'grafik') hasil = grafik(k, s, A); else if (t === 'tabel') hasil = tabel(k, s, A); else if (t === 'agenda') hasil = agenda(k, s, A); else if (t === 'siklus') hasil = siklus(k, s, A); else if (t === 'piramida') hasil = lapis(k, s, A, false); else if (t === 'corong') hasil = lapis(k, s, A, true); else if (t === 'matriks') hasil = matriks(k, s, A); else if (t === 'pusat') hasil = pusat(k, s, A); else hasil = teksBesar(k, s, A);
   }
   const nomor = jenis === 'isi' || jenis === 'kutipan' ? (k.g.halaman?.(k, jenis) || { x: k.W - k.m - 90 * k.s, y: k.H - k.m * .74, w: 90 * k.s, h: 28 * k.s, rata: 'r', c: 'fg2', u: 19 * k.s }) : null;
-  const objekSemua = [...ph, ...out, ...hasil.o]; objekSemua.forEach((o, i) => { o.id = 'o' + i; });
-  return { w: k.W, h: k.H, jenis, tipe: t, isiLatar: lt.isi, latar: lt.bentuk.flat(9).filter(Boolean), objek: objekSemua, muat: hasil.muat, nomor };
+  const latar = lt.bentuk.flat(9).filter(Boolean), objekSemua = [...(jenis === 'isi' ? ph : hindari(ph, hasil.o, k)), ...out, ...hasil.o]; jagaKontras(lt.isi, latar, objekSemua, k); objekSemua.forEach((o, i) => { o.id = 'o' + i; });
+  return { w: k.W, h: k.H, jenis, tipe: t, isiLatar: lt.isi, latar, objek: objekSemua, muat: hasil.muat, nomor };
 }
 export { skalaBersama, bungkus, uraiGaya, acak };

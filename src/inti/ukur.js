@@ -36,6 +36,7 @@ export const polos = (s) => uraiGaya(s).map((r) => r.s).join('');
 
 // Penggal menjadi baris. Hasil: [{ w, r:[{s,b,h}] }]
 export function bungkus(isi, { f, b = 0, u, spasi = 0, w }) {
+  w += .4; // selisih pembulatan tidak boleh memotong kata yang pas-pasan
   const potong = uraiGaya(isi), baris = []; let kini = [], lebar = 0;
   const dorong = () => { while (kini.length && /^\s*$/.test(kini[kini.length - 1].s)) { lebar -= kini[kini.length - 1].w; kini.pop(); } const r = []; for (const k of kini) { const z = r[r.length - 1]; if (z && !!z.b === !!k.b && !!z.h === !!k.h) z.s += k.s; else r.push({ s: k.s, b: k.b, h: k.h }); } if (r.length) r[r.length - 1].s = r[r.length - 1].s.trimEnd(); baris.push({ w: lebar, r }); kini = []; lebar = 0; };
   for (const p of potong) {
@@ -61,15 +62,15 @@ export const kataTerpanjang = (isi, f, b, u, spasi = 0) => Math.max(0, ...uraiGa
 export function pas(isi, { f, b = 0, w, h, max, min, lh = 1.2, spasi = 0, baris: maks = 99 }) {
   let u = max, l; const langkah = Math.max(.5, max / 60);
   for (; ; u -= langkah) {
-    if (u < min) u = min;
+    u = Math.round(Math.max(u, min) * 10) / 10; // yang diukur harus sama persis dengan yang dipakai
     l = bungkus(isi, { f, b, u, spasi, w });
     const muat = l.length <= maks && l.length * u * lh <= h + .5 && kataTerpanjang(isi, f, b, u, spasi) <= w;
-    if (muat || u <= min) return { u: Math.round(u * 10) / 10, baris: l.length, h: l.length * u * lh, w: Math.max(...l.map((x) => x.w)), muat };
+    if (muat || u <= min + .05) return { u, baris: l.length, h: l.length * u * lh, w: Math.max(...l.map((x) => x.w)), muat };
   }
 }
 // Lebar tersempit yang jumlah barisnya tetap sama: baris judul jadi seimbang, tidak menyisakan satu kata.
-export function seimbang(isi, { f, b = 0, u, spasi = 0, w }) {
-  const n = bungkus(isi, { f, b, u, spasi, w }).length; if (n < 2 || n > 4) return w;
+export function seimbang(isi, { f, b = 0, u, spasi = 0, w, maks = 4 }) {
+  const n = bungkus(isi, { f, b, u, spasi, w }).length; if (n < 2 || n > maks) return w;
   let a = Math.max(kataTerpanjang(isi, f, b, u, spasi), w / n * .9), c = w; for (let i = 0; i < 12; i++) { const m = (a + c) / 2; if (bungkus(isi, { f, b, u, spasi, w: m }).length > n) a = m; else c = m; } return Math.min(w, Math.ceil(c) + 2);
 }
 export const tinggiTeks = (isi, o) => bungkus(isi, o).length * o.u * (o.lh || 1.2);

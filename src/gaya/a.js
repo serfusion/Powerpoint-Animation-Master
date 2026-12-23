@@ -13,7 +13,7 @@ export const swiss = rakit({
   latar: (k, j) => ({ isi: 'bg', bentuk: j === 'isi' ? [] : [jalur(0, 0, k.W, k.H, D.kolomD(k.W, k.H, k.tegak ? 4 : 6), { garis: 'fg/7', tebal: 1.5 * k.s })] }),
   pahlawan(k, j) {
     const s = k.s, W = k.W, H = k.H, b = (cx, cy, r) => [{ kunci: 'Bulatan', bentuk: [bulat(cx - r, cy - r, 2 * r, 2 * r, { isi: 'a1' })] }];
-    if (j === 'sampul') return k.tegak ? b(W * .7, H * .2, W * .42) : b(W * .83, H * .36, H * .47); if (j === 'bab') return b(W / 2, H / 2, Math.hypot(W, H) * .56);
+    if (j === 'sampul') return k.tegak ? b(W * .7, H * .2, W * .42) : b(W * .83, H * .36, H * .47); if (j === 'bab') return b(W / 2, H / 2, Math.hypot(W, H) * .56).map((q) => ({ ...q, alas: 1 }));
     if (j === 'penutup') return k.persegi ? b(W * .16, H * .92, W * .38) : k.tegak ? b(W * .2, H * .82, W * .5) : b(W * .9, H * .95, H * .62); if (j === 'kutipan') return b(W - k.m - 40 * s, k.m + 40 * s, 40 * s); return b(W - k.m - 20 * s, k.m * .82 + 30 * s, 20 * s);
   },
   sampul: (k) => k.tegak ? { x: k.m, y: k.H * .42, w: k.W - 2 * k.m, h: k.H * .5, jangkar: 'b', u: 104, lh: .98, spasi: -.035 } : { x: k.m, y: k.m, w: k.W * .66, wSub: .68, h: k.H - 2 * k.m, jangkar: 'b', u: 118, lh: .97, spasi: -.035 },
@@ -44,7 +44,7 @@ export const lembut = rakit({
   pahlawan(k, j, ke) {
     const s = k.s, W = k.W, H = k.H, o = (kunci, cx, cy, r, c) => ({ kunci, bentuk: [bulat(cx - r, cy - r, 2 * r, 2 * r, { isi: c })] }), p = (cx, cy, z, put, c) => ({ kunci: 'Kotak bulat', bentuk: [kotak(cx - z / 2, cy - z / 2, z, z, { r: z * .28, isi: c, putar: put })] });
     if (j === 'sampul') return k.tegak ? [o('Bola besar', W * .82, H * .14, W * .46, 'a1'), o('Bola kecil', W * .26, H * .3, W * .13, 'a4'), p(W * .62, H * .33, W * .2, 18, 'a2')] : [o('Bola besar', W * .86, H * .42, H * .5, 'a1'), o('Bola kecil', W * .65, H * .8, H * .13, 'a4'), p(W * .7, H * .2, H * .2, 18, 'a2')];
-    if (j === 'bab') return [o('Bola besar', W * .5, H * .5, Math.hypot(W, H) * .56, 'a1'), o('Bola kecil', W * .88, H * .2, Math.min(W, H) * .16, 'a4'), p(W * .8, H * .74, Math.min(W, H) * .3, -14, 'a2')];
+    if (j === 'bab') return [{ ...o('Bola besar', W * .5, H * .5, Math.hypot(W, H) * .56, 'a1'), alas: 1 }, o('Bola kecil', W * .88, H * .2, Math.min(W, H) * .16, 'a4'), p(W * .8, H * .74, Math.min(W, H) * .3, -14, 'a2')];
     if (j === 'penutup') return k.tegak ? [o('Bola besar', W * .2, H * .96, W * .46, 'a1'), o('Bola kecil', W * .84, H * .82, W * .11, 'a4'), p(W * .72, H * .6, W * .22, 24, 'a2')] : [o('Bola besar', W * .94, H * .98, H * .62, 'a1'), o('Bola kecil', W * .9, H * .22, H * .11, 'a4'), p(W * .68, H * .86, H * .2, 40, 'a2')];
     const g = ke % 2; return [o('Bola besar', W * (g ? 1.0 : 1.015), H * (g ? .01 : .985), 118 * s, 'a1+78'), o('Bola kecil', W * (g ? .905 : .965), H * (g ? .03 : .83), 20 * s, 'a4+25'), p(W * (g ? .972 : .905), H * (g ? .19 : .965), 40 * s, g ? 20 : 40, 'a2+35')].map((z) => (k.g.gelap ? z : z));
   },
@@ -58,25 +58,25 @@ export const lembut = rakit({
 export const kaca = rakit({
   id: 'glassmorphism', utuh: 1, babPenuh: 1, nama: { id: 'Kaca', en: 'Glass' }, ket: { id: 'Bening, bercahaya', en: 'Frosted, luminous' }, huruf: { j: 'Outfit', i: 'Outfit', m: 'Outfit' }, gelap: true,
   palet: [
-    { n: 'Aurora', bg: '2A1465', bg2: '43288C', fg: 'FFFFFF', fg2: 'DDD4FF', a1: '5CE1F2', a2: 'FFE27A', a3: 'FF9CCB', a4: '7CF0C0', a5: 'C6B4FF', a6: 'FFB38A', x: ['4B2BD6', '7B3AED', 'D9468F'] },
-    { n: 'Samudra', bg: '06294A', bg2: '0E4672', fg: 'FFFFFF', fg2: 'CDE6FA', a1: '7DF0E0', a2: 'FFE08A', a3: '8FC7FF', a4: 'FFB199', a5: 'B9C6FF', a6: 'A6F2A9', x: ['0B3C8C', '0E7FB8', '12B5A6'] },
-    { n: 'Senja', bg: '3B0F3F', bg2: '612057', fg: 'FFFFFF', fg2: 'FFDCE8', a1: 'FFD38A', a2: '9FE8FF', a3: 'FFA6A6', a4: 'C7F29B', a5: 'E4B8FF', a6: 'FFB86B', x: ['6D1B7B', 'C2386F', 'F2784B'] }],
+    { n: 'Aurora', bg: '2A1465', bg2: '43288C', fg: 'FFFFFF', fg2: 'DDD4FF', a1: '5CE1F2', a2: 'FFE27A', a3: 'FF9CCB', a4: '7CF0C0', a5: 'C6B4FF', a6: 'FFB38A', x: ['3E22B8', '6428C8', 'A5307E'] },
+    { n: 'Samudra', bg: '06294A', bg2: '0E4672', fg: 'FFFFFF', fg2: 'CDE6FA', a1: '7DF0E0', a2: 'FFE08A', a3: '8FC7FF', a4: 'FFB199', a5: 'B9C6FF', a6: 'A6F2A9', x: ['0A3478', '0C5C8A', '0C746F'] },
+    { n: 'Senja', bg: '3B0F3F', bg2: '612057', fg: 'FFFFFF', fg2: 'FFDCE8', a1: 'FFD38A', a2: '9FE8FF', a3: 'FFA6A6', a4: 'C7F29B', a5: 'E4B8FF', a6: 'FFB86B', x: ['5A1668', '97295C', 'AD4530'] }],
   judul: { u: 56, spasi: -.015, lh: 1.1 }, sudut: 30, sela: 26, padat: 30,
   latar: (k) => { const x = k.pal.x || [k.pal.bg, k.pal.bg2, k.pal.bg]; return { isi: { g: [[0, x[0]], [52, x[1]], [100, x[2]]], sudut: 38 }, bentuk: [] }; },
   pahlawan(k, j, ke) {
-    const W = k.W, H = k.H, R = Math.min(W, H), o = (kunci, cx, cy, r, c) => ({ kunci, bentuk: [bulat(cx - r, cy - r, 2 * r, 2 * r, { isi: { r: [[0, c + '/88'], [36, c + '/52'], [70.7, c + '/0']] } })] });
+    const W = k.W, H = k.H, R = Math.min(W, H), o = (kunci, cx, cy, r, c) => ({ kunci, bentuk: [bulat(cx - r, cy - r, 2 * r, 2 * r, { isi: { r: [[0, c + '/' + Math.round(88 * redup)], [36, c + '/' + Math.round(50 * redup)], [70.7, c + '/0']] } })] }), redup = j === 'sampul' || j === 'penutup' ? .72 : .3;
     if (j === 'sampul') return [o('Cahaya biru', W * .17, H * .16, R * .5, 'a1'), o('Cahaya emas', W * .86, H * .2, R * .38, 'a2'), o('Cahaya merah muda', W * .82, H * .92, R * .6, 'a3')];
     if (j === 'bab') return [o('Cahaya biru', W * .8, H * .8, R * .78, 'a1'), o('Cahaya emas', W * .55, H * .1, R * .4, 'a2'), o('Cahaya merah muda', W * .08, H * .7, R * .62, 'a3')];
     const t = [[.92, .06, .7, 1.02, .02, .86], [.06, .95, .95, .1, .98, .92], [.5, -.02, .02, .3, .9, 1.0]][ke % 3]; return [o('Cahaya biru', W * t[0], H * t[1], R * .42, 'a1'), o('Cahaya emas', W * t[2], H * t[3], R * .3, 'a2'), o('Cahaya merah muda', W * t[4], H * t[5], R * .5, 'a3')];
   },
   sampul(k) { const b = k.tegak ? { x: k.m * 1.7, y: k.H * .26, w: k.W - 3.4 * k.m, h: k.H * .48, jangkar: 't', u: 88 } : { x: k.m * 2, y: k.H * .15, w: k.W * .56, h: k.H * .7, jangkar: 't', u: 88 }; b.hias = (t) => [kaca.panel(k, b.x - k.m * .85, k.tegak ? t.y - k.m * .9 : t.y - k.m * .8, b.w + k.m * 1.7, t.blok + k.m * 1.6, 40), k.tegak ? null : [kaca.panel(k, k.W * .775, k.H * .2, k.W * .16, k.W * .16, 34), ikon('sparkle', k.W * .8125, k.H * .2 + k.W * .0375, k.W * .085, 'a2'), kaca.panel(k, k.W * .735, k.H * .58, k.W * .2, k.H * .2, 28), kotak(k.W * .757, k.H * .625, k.W * .155, k.H * .032, { r: 20, isi: 'fg/70' }), kotak(k.W * .757, k.H * .69, k.W * .1, k.H * .032, { r: 20, isi: 'fg/38' })]]; return b; },
   bagian: (k) => ({ c: 'fg', cN: 'a2' }), bab: { isi: 'bg' },
-  panel: (k, x, y, w, h, r) => kotak(x, y, w, h, { r: r * k.s, isi: { g: [[0, 'FFFFFF/26'], [100, 'FFFFFF/9']], sudut: 60 }, garis: 'FFFFFF/38', tebal: 1.8 * k.s }),
+  panel: (k, x, y, w, h, r) => kotak(x, y, w, h, { r: r * k.s, isi: { g: [[0, 'bg2/62'], [100, 'bg/58']], sudut: 60 }, garis: 'FFFFFF/42', tebal: 1.8 * k.s }),
   kartu(k, x, y, w, h, i, o = {}) { return [kaca.panel(k, x, y, w, h, Math.min(30, h * .3 / k.s))]; },
   warnaKartu: (k, i, o = {}) => ({ j: 'fg', d: 'fg2', a: o.banding ? aks(i, 4) : o.utama ? 'a2' : null }),
   wadah: (k, nama, x, y, s, i) => [bulat(x, y, s, s, { isi: aks(i, 4) }), ikon(nama, x + s * .22, y + s * .22, s * .56, 'bg')], linimasaC: (k, i) => (i % 2 ? 'fg' : 'a2'),
   nomor: (k, n, x, y, s, i) => [bulat(x, y, s, s, { isi: aks(i, 4), t: { alinea: [{ isi: String(n) }], u: s * .48, b: 1, f: 'j', c: 'bg', sisip: 0 } })],
-  tabel: { kepala: 'FFFFFF/24', kepalaC: 'fg', belang: 'FFFFFF/6', garis: 'FFFFFF/20', isi: 'FFFFFF/12' }, grafik: { kisi: 'FFFFFF/20' },
+  tabel: { kepala: 'bg2/90', kepalaC: 'fg', belang: 'FFFFFF/6', garis: 'FFFFFF/20', isi: 'bg/52' }, grafik: { kisi: 'FFFFFF/20' },
   lawan: (k, x, y, d) => [bulat(x, y, d, d, { isi: 'a2', t: { alinea: [{ isi: 'VS' }], u: d * .32, b: 1, f: 'j', c: 'bg', sisip: 0 } })],
   kutipan: (k) => ({ x: k.m * 1.8, y: k.H * .14, w: k.W - 3.6 * k.m, h: k.H * .72 }),
   gerak: { transisi: 'morph', butir: 'entrance_faded_zoom', judul: 'entrance_fade' },
@@ -118,7 +118,7 @@ export const cetakBiru = rakit({
   latar: (k, j) => { const s = k.s, W = k.W, H = k.H, m = 26 * s; return { isi: 'bg', bentuk: [jalur(0, 0, W, H, D.kisiD(W, H, 26 * s), { garis: 'a1/8', tebal: 1 * s }), jalur(0, 0, W, H, D.kisiD(W, H, 130 * s), { garis: 'a1/17', tebal: 1.4 * s }), kotak(m, m, W - 2 * m, H - 2 * m, { garis: 'a1/45', tebal: 2 * s })] }; },
   pahlawan(k, j) {
     const s = k.s, W = k.W, H = k.H, o = (cx, cy, z, ukur) => { const x = cx - z / 2, y = cy - z / 2, g = z * .14; return [{ kunci: 'Kubus', bentuk: [jalur(x, y, z, z, kubus(z), { garis: 'a1', tebal: Math.max(2, z / 150) * s })] }, ukur ? { kunci: 'Garis ukur', bentuk: [garis(x, y + z + g, x + z, y + z + g, { garis: 'a2', tebal: 2 * s, ujung: 1, pangkal: 1 }), garis(x, y + z * .78, x, y + z + g * 1.35, { garis: 'a2/60', tebal: 1.4 * s }), garis(x + z, y + z * .78, x + z, y + z + g * 1.35, { garis: 'a2/60', tebal: 1.4 * s }), bulat(cx - 7 * s, y - 7 * s, 14 * s, 14 * s, { isi: 'a2' })] } : null]; };
-    if (j === 'sampul') return k.tegak ? o(W * .62, H * .23, W * .44, 1) : o(W * .79, H * .46, H * .48, 1); if (j === 'bab') return k.tegak ? o(W * .6, H * .78, W * .5, 1) : o(W * .79, H * .47, H * .56, 1); if (j === 'penutup') return k.tegak ? o(W * .5, H * .76, W * .4, 1) : o(W * .82, H * .56, H * .42, 1); return o(W - k.m - 40 * s, k.m * .82 + 44 * s, 76 * s);
+    if (j === 'sampul') return k.tegak ? o(W * .62, H * .22, Math.min(W * .44, H * .26), 1) : o(W * .79, H * .46, H * .48, 1); if (j === 'bab') return k.tegak ? o(W * .6, H * .78, W * .5, 1) : o(W * .79, H * .47, H * .56, 1); if (j === 'penutup') return k.tegak ? o(W * .5, H * .76, W * .4, 1) : o(W * .82, H * .56, H * .42, 1); return o(W - k.m - 40 * s, k.m * .82 + 44 * s, 76 * s);
   },
   sampul: (k) => k.tegak ? { x: k.m, y: k.H * .42, w: k.W - 2 * k.m, h: k.H * .48, u: 96, fMeta: 'm', cMeta: 'a2' } : { x: k.m, y: k.H * .1, w: k.W * .56, h: k.H * .8, jangkar: 't', u: 96, fMeta: 'm', cMeta: 'a2' },
   bagian: (k) => ({ c: 'fg', c2: 'fg2', cN: 'a2', w: k.W * (k.tegak ? .84 : .53) }), bab: { isi: 'bg' },
