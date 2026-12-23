@@ -37,12 +37,11 @@ export function diAtas(s, pal, pilihan = ['bg', 'fg', 'bg2']) {
   const h = hexWarna(s, pal); let baik = pilihan[0], k = 0;
   for (const p of pilihan) { const c = kontras(h, pal[p]); if (c > k * (p === 'bg2' ? 1.25 : 1)) { k = c; baik = p; } } return baik;
 }
-// Palet dari satu warna merek: aksen lain disusun dari putaran rona yang tenang.
+// Palet dari satu warna merek: rona aksen lain diputar dari warna itu, terangnya mengikuti palet asli gaya
+// supaya hubungan warna di setiap gaya (tulisan di atas aksen, aksen di atas latar) tetap sama.
 export function paletDari(hex, dasar) {
-  const [h, s, l] = rgbHsl(keRgb(hex)), p = { ...dasar }, gelap = terangRelatif(dasar.bg) < .25;
-  const jaga = (x) => gelap ? Math.max(.62, x) : Math.min(.52, Math.max(.36, x));
-  const buat = (dh, ds = 1, dl = 0) => keHex(hslRgb([((h + dh) % 1 + 1) % 1, Math.min(.92, Math.max(.35, s * ds)), jaga(l + dl)]));
-  p.a1 = keHex(hslRgb([h, s, gelap ? Math.max(.6, l) : Math.min(.55, l)]));
-  p.a2 = buat(.09); p.a3 = buat(.42, .8); p.a4 = buat(-.09); p.a5 = buat(.55, .8); p.a6 = buat(.22, .8);
-  return p;
+  const [h, s, l] = rgbHsl(keRgb(hex)), p = { ...dasar }, gelap = terangRelatif(dasar.bg) < .25; p.a1 = keHex(hslRgb([h, s, gelap ? Math.max(.6, l) : Math.min(.55, l)]));
+  if (s < .08) return p; // hitam, putih, atau abu-abu: aksen lain tetap milik gaya
+  const buat = (k, dh, ds = 1) => { const H = ((h + dh) % 1 + 1) % 1, S = Math.min(.92, Math.max(.35, s * ds)), Y = terangRelatif(dasar[k]); let a = 0, b = 1, c; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; c = keHex(hslRgb([H, S, m])); if (terangRelatif(c) < Y) a = m; else b = m; } p[k] = c; };
+  buat('a2', .09); buat('a3', .42, .8); buat('a4', -.09); buat('a5', .55, .8); buat('a6', .22, .8); return p;
 }

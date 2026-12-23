@@ -5,7 +5,7 @@ import { diAtas, hexWarna, kontras } from '../inti/warna.js';
 import { busurD } from '../gaya/alat.js';
 import { aks } from '../gaya/dasar.js';
 import { gambarGrafik } from './grafik.js';
-import { hindari, jagaKontras } from './jaga.js';
+import { hindari, jagaKontras, terbacaDi } from './jaga.js';
 
 export const KANVAS = {
   169: { w: 1280, h: 720, emu: 9525, n: { id: 'Layar lebar 16:9', en: 'Widescreen 16:9' } },
@@ -234,7 +234,7 @@ function tabel(k, s, A) {
     const hB = [kp, ...br].map((b, r) => Math.max(...kp.map((_, i) => tinggiTeks(b[i] ?? '', { f: k.F.i, b: !r || i === 0, u, w: lebar[i] - 2 * sp, lh: 1.2 }))) + 1.25 * sp), th = hB.reduce((a, b) => a + b, 0);
     if ((th <= A.h && ja <= A.w) || u <= min) { const kali = Math.max(1, Math.min(1.7, A.h / th, 78 * k.s * R / th)); tinggi = hB.map((x) => x * kali); break; }
   }
-  const W = lebar.reduce((a, b) => a + b, 0), Ht = tinggi.reduce((a, b) => a + b, 0), kc = G.kepalaC || diAtas(G.kepala, k.pal), Y = A.y + Math.max(0, (A.h - Ht) * (k.tegak || k.kotakan ? .22 : 0)), bentuk = [kotak(A.x, Y, W, Ht, { isi: G.isi, r: 0 })]; let y = Y;
+  const W = lebar.reduce((a, b) => a + b, 0), Ht = tinggi.reduce((a, b) => a + b, 0), kc = terbacaDi(G.kepalaC || diAtas(G.kepala, k.pal), [G.isi, G.kepala], k.pal), Y = A.y + Math.max(0, (A.h - Ht) * (k.tegak || k.kotakan ? .22 : 0)), bentuk = [kotak(A.x, Y, W, Ht, { isi: G.isi, r: 0 })]; let y = Y;
   [kp, ...br].forEach((b, r) => { const h = tinggi[r]; if (!r) bentuk.push(kotak(A.x, y, W, h, { isi: G.kepala })); else { if (r % 2 === 0 && G.belang) bentuk.push(kotak(A.x, y, W, h, { isi: G.belang })); if (r > 1 || !G.belang) bentuk.push(garis(A.x, y, A.x + W, y, { garis: G.garis, tebal: 1.5 * k.s })); } let x = A.x; kp.forEach((_, i) => { bentuk.push(teks(x + sp, y, lebar[i] - 2 * sp, h, b[i] ?? '', { u, b: !r || i === 0 ? 1 : 0, c: r ? 'fg' : kc, jangkar: 't', lh: 1.2, rata: angka[i] ? 'r' : 'l', edit: r ? `tabel.baris.${r - 1}.${i}` : `tabel.kepala.${i}` })); x += lebar[i]; }); y += h; });
   return { muat: Ht <= A.h + 2, o: [{ ...objek('Tabel', 'tabel', bentuk, { urut: 1 }), tabel: { kepala: kp, baris: br, lebar, tinggi, u, angka, sisip: sp, warna: { ...G, kepalaC: kc } } }] };
 }
@@ -274,7 +274,7 @@ function kutipan(k, s) {
   const g = k.g, B = g.kutipan?.(k) || { x: k.m * 1.3, y: k.H * .2, w: k.W - 2.6 * k.m, h: k.H * .62 }, c = B.c || 'fg', q = B.tanda === false ? 0 : 96 * k.s, u = pas(s.teks, { f: k.F.j, b: B.b ?? g.judul.b, w: B.w, h: B.h - q - 80 * k.s, max: 66 * k.s * k.z, min: 28 * k.s, lh: 1.22 }), lb = seimbang(s.teks, { f: k.F.j, b: B.b ?? g.judul.b, u: u.u, w: B.w, maks: 12 }), blok = q + u.h + (ada(s.oleh) ? 76 * k.s : 0), y = B.y + (B.h - blok) / 2, out = [];
   if (q) out.push(objek('Tanda kutip', 'hias', g.kutip(k, B.rata === 'c' ? B.x + B.w / 2 - q * .5 : B.x - 6 * k.s, y - 10 * k.s, q, c), { urut: 0 }));
   out.push(objek('Kutipan', 'kutip', [teks(B.rata === 'c' ? B.x + (B.w - lb) / 2 : B.x, y + q, lb, u.h + 8 * k.s, s.teks, { f: 'j', b: B.b ?? g.judul.b, u: u.u, c, lh: 1.22, rata: B.rata || 'l', edit: 'teks' })], { urut: 1, ph: 'title' }));
-  if (ada(s.oleh)) out.push(objek('Sumber kutipan', 'butir', [teks(B.x, y + q + u.h + 30 * k.s, B.w, 44 * k.s, '\u2014 ' + polos(s.oleh), { u: 28 * k.s * k.z, c: B.c2 || 'fg2', b: 1, rata: B.rata || 'l', edit: 'oleh' })], { urut: 2 }));
+  const uO = 28 * k.s * k.z, isiO = '\u2014 ' + polos(s.oleh || ''), wO = seimbang(isiO, { f: k.F.i, b: 1, u: uO, w: B.w }); if (ada(s.oleh)) out.push(objek('Sumber kutipan', 'butir', [teks(B.x + (B.rata === 'c' ? (B.w - wO) / 2 : 0), y + q + u.h + 30 * k.s, wO, 44 * k.s, isiO, { u: uO, c: B.c2 || 'fg2', b: 1, rata: B.rata || 'l', edit: 'oleh' })], { urut: 2 }));
   return { muat: u.muat, o: out };
 }
 function teksBesar(k, s, A) {
@@ -299,7 +299,7 @@ function sampul(k, s, tutup) {
   const lbJ = seimbang(isi, { f: k.F.j, b: B.b ?? j.b, u: p.u, spasi: sp, w: B.w }), hias = B.hias?.({ x: B.x, y, w: Math.min(lbJ, p.w), h: p.h, u: p.u, blok, baris: p.baris }); if (hias?.length) out.push(objek('Hiasan sampul', 'hias', hias, { urut: 0 }));
   out.push(objek('Judul', 'judul', [teks(r === 'c' ? B.x + (B.w - lbJ) / 2 : B.x, y, lbJ, p.h, isi, { f: 'j', b: B.b ?? j.b, u: p.u, c, lh, spasi: sp, rata: r, edit: 'judul', geser: B.geser || j.geser?.(k, 1.7) })], { ph: tutup ? 'title' : 'ctrTitle', urut: 1 })); y += p.h;
   if (hS) { const wS = seimbang(s.sub, { f: k.F[B.fSub || 'i'], u: uS, w: B.w * (B.wSub ?? .96) }); out.push(objek('Subjudul', 'sub', [teks(r === 'c' ? B.x + (B.w - wS) / 2 : B.x, y + 26 * k.s, wS, hS - 26 * k.s, s.sub, { u: uS, f: B.fSub || 'i', c: B.cSub || 'fg2', lh: 1.35, rata: r, edit: 'sub', miring: B.miring })], { ph: 'subTitle', urut: 2 })); y += hS; }
-  if (hM) { const uM = 27 * k.s * k.z, isiM = polos(s.meta); out.push(objek('Keterangan', 'meta', [B.meta ? B.meta(B.x, y + 26 * k.s, isiM, uM) : teks(B.x, y + 26 * k.s, B.w, 36 * k.s, isiM, { u: uM, b: 1, c: B.cMeta || c, rata: r, edit: 'meta', f: B.fMeta || 'i' })], { urut: 3 })); }
+  if (hM) { const uM = 27 * k.s * k.z, isiM = polos(s.meta), wM = seimbang(isiM, { f: k.F[B.fMeta || 'i'], b: 1, u: uM, w: B.w }); out.push(objek('Keterangan', 'meta', [B.meta ? B.meta(B.x, y + 26 * k.s, isiM, uM) : teks(B.x + (r === 'c' ? (B.w - wM) / 2 : 0), y + 26 * k.s, wM, 36 * k.s, isiM, { u: uM, b: 1, c: B.cMeta || c, rata: r, edit: 'meta', f: B.fMeta || 'i' })], { urut: 3 })); }
   return { muat: p.muat, o: out };
 }
 function bab(k, s) {

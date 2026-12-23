@@ -6,9 +6,9 @@
   "description": "PowerPoint Master: teks menjadi PowerPoint asli dengan transisi dan animasi, langsung di peramban",
   "scripts": {
     "build": "node bangun.mjs",
+    "buka": "node uji/server.mjs",
     "uji": "node uji/jalan.mjs"
   },
-  "license": "MIT",
   "dependencies": {
     "fflate": "^0.8.2",
     "pdfjs-dist": "^6.0.0",
