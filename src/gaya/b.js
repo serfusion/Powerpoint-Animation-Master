@@ -7,7 +7,7 @@ const gunung = (k, x, y, w, h, benih, isi, n) => jalur(x, y, w, h, D.gunungD(w, 
 const bukit = (k, x, y, w, h, benih, isi, n) => jalur(x, y, w, h, D.bukitD(w, h, benih, n), { isi });
 
 export const foto = rakit({
-  id: 'photo-editorial', nama: { id: 'Foto', en: 'Photo' }, ket: { id: 'Senja, sinematik', en: 'Dusk, cinematic' }, huruf: { j: 'Bricolage Grotesque', i: 'DM Sans', m: 'DM Sans' }, gelap: true, ikonGaya: 'fill',
+  id: 'photo-editorial', utuh: 1, nama: { id: 'Foto', en: 'Photo' }, ket: { id: 'Senja, sinematik', en: 'Dusk, cinematic' }, huruf: { j: 'Bricolage Grotesque', i: 'DM Sans', m: 'DM Sans' }, gelap: true, ikonGaya: 'fill',
   palet: [
     { n: 'Senja', bg: '171428', bg2: '272240', fg: 'FFFFFF', fg2: 'D2CBE6', a1: 'FFB65C', a2: 'FF8A73', a3: 'B4A2FF', a4: '7FD3FF', a5: 'F9DD85', a6: 'E08CC0', x: ['1C2550', '5A3672', 'D9626A', 'FFC27A'] },
     { n: 'Fajar', bg: '0F1E2E', bg2: '1B3247', fg: 'FFFFFF', fg2: 'C6D9E8', a1: 'FFD08A', a2: 'FF9E8A', a3: '8FD0FF', a4: 'A5EBCF', a5: 'D9C2FF', a6: 'FFE29A', x: ['12304F', '2D6A8E', '8DB9C4', 'FFDDB0'] },
@@ -37,7 +37,7 @@ export const foto = rakit({
 });
 
 export const data = rakit({
-  id: 'data-journalism', nama: { id: 'Data', en: 'Data' }, ket: { id: 'Fakta, angka', en: 'Facts, figures' }, huruf: { j: 'Newsreader', i: 'Inter', m: 'Inter' }, ikonGaya: 'bold',
+  id: 'data-journalism', utuh: 1, nama: { id: 'Data', en: 'Data' }, ket: { id: 'Fakta, angka', en: 'Facts, figures' }, huruf: { j: 'Newsreader', i: 'Inter', m: 'Inter' }, ikonGaya: 'bold',
   palet: [
     { n: 'Berita', bg: 'FFFFFF', bg2: 'F1F5F9', fg: '0C1A27', fg2: '51626F', a1: 'D7301F', a2: '15527F', a3: '3E8FC4', a4: 'E39B1C', a5: '4A8A63', a6: '93A3B0' },
     { n: 'Bursa', bg: '10161D', bg2: '1C2630', fg: 'F6F8FA', fg2: 'AEBBC7', a1: 'FF9F1C', a2: '3EC1D3', a3: '8AB4F8', a4: 'F25F5C', a5: '6FCF97', a6: '7F8E9B' },
@@ -60,7 +60,7 @@ export const data = rakit({
   sambung: (k, x1, y1, x2, y2) => [garis(x1, y1, x2, y2, { garis: 'fg2/50', tebal: 2 * k.s, ujung: 1 })], angka: { c: (i) => (i ? 'a2' : 'a1'), u: 118 }, tabel: { kepala: 'fg', kepalaC: 'bg', belang: 'bg2', garis: 'fg/12', isi: 'bg' }, linimasaC: (k, i) => (i ? 'a2' : 'a1'),
   kutipan: (k) => ({ x: k.m, y: k.H * .14, w: k.W * (k.tegak ? .86 : .8), h: k.H * .74, b: 0 }), grafik: { r: 0 },
   halaman: (k) => ({ x: k.W - k.m - 90 * k.s, y: k.H - k.m * .74, w: 90 * k.s, h: 28 * k.s, rata: 'r', c: 'fg2', u: 19 * k.s }),
-  gerak: { transisi: 'morph', butir: 'entrance_wipe', butirO: { direction: 'up' }, judul: 'entrance_fade' },
+  gerak: { transisi: 'morph', butir: 'entrance_wipe', butirO: { direction: 'down' }, judul: 'entrance_fade' },
 });
 
 const bayangKeras = (k, x, y, w, h, z, c = 'fg', r = 0) => kotak(x + z, y + z, w, h, { isi: c, r });
@@ -103,7 +103,7 @@ export const memphis = rakit({
   pahlawan(k, j, ke) {
     const s = k.s, W = k.W, H = k.H, R = Math.min(W, H), t = 5.5 * s, L = (x, y, d, c = 'a4') => ({ kunci: 'Lingkaran', bentuk: [bulat(x, y, d, d, { isi: c, garis: 'fg', tebal: t })] }), S = (x, y, d, p, c = 'a1') => ({ kunci: 'Persegi', bentuk: [kotak(x, y, d, d, { isi: c, garis: 'fg', tebal: t, putar: p })] }), G = (x, y, d, p = 0, c = 'a3') => ({ kunci: 'Segitiga', bentuk: [pra('triangle', x, y, d, d * .88, { isi: c, garis: 'fg', tebal: t, putar: p })] }), Z = (x, y, w, p = 0) => ({ kunci: 'Lekuk', bentuk: [jalur(x, y, w, w * .2, lekuk(w, w * .2, 4), { garis: 'fg', tebal: t * 1.15, putar: p })] }), T = (x, y, w, h) => ({ kunci: 'Titik', bentuk: [jalur(x, y, w, h, D.titikD(w, h, 26 * s, 5.5 * s, () => 1), { isi: 'a5' })] });
     if (j === 'sampul') return k.tegak ? [L(W * .5, H * .04, W * .42), S(W * .12, H * .1, W * .22, 14), G(W * .34, H * .22, W * .26, -10), Z(W * .1, H * .27, W * .22), T(W * .74, H * .28, W * .18, H * .06)] : [L(W * .68, H * .14, R * .5), S(W * .87, H * .06, R * .23, 14), G(W * .82, H * .58, R * .34, 8), Z(W * .63, H * .82, R * .28, -6), T(W * .6, H * .08, R * .2, R * .17)];
-    if (j === 'bab') return k.tegak ? [L(W * .5, H * .66, W * .56), S(W * .08, H * .78, W * .28, -12), G(W * .74, H * .08, W * .2, 20), Z(W * .1, H * .12, W * .3), T(W * .1, H * .66, W * .24, H * .07)] : [L(W * .72, H * .36, R * .72), S(W * .66, H * .1, R * .26, -12), G(W * .9, H * .1, R * .2, 20), Z(W * .56, H * .84, R * .3), T(W * .82, H * .02, R * .18, R * .16)];
+    if (j === 'bab') return k.tegak ? [L(W * .5, H * .66, W * .56), S(W * .08, H * .78, W * .28, -12), G(W * .74, H * .05, W * .2, 20), Z(W * .62, H * .6, W * .26), T(W * .1, H * .66, W * .24, H * .07)] : [L(W * .72, H * .36, R * .72), S(W * .66, H * .1, R * .26, -12), G(W * .9, H * .1, R * .2, 20), Z(W * .56, H * .84, R * .3), T(W * .82, H * .02, R * .18, R * .16)];
     if (j === 'penutup') return k.tegak ? [L(W * .06, H * .7, W * .44), S(W * .6, H * .76, W * .28, 20), G(W * .5, H * .64, W * .22, -14), Z(W * .6, H * .7, W * .24), T(W * .74, H * .92, W * .2, H * .05)] : [L(W * .74, H * .44, R * .58), S(W * .68, H * .14, R * .24, -18), G(W * .88, H * .16, R * .22, 30), Z(W * .62, H * .84, R * .24), T(W * .8, H * .04, R * .18, R * .1)];
     const x = W - k.m, y = k.m * .8, g = ke % 2; return [L(x - (g ? 46 : 122) * s, y + (g ? 0 : 6) * s, 40 * s), S(x - (g ? 124 : 82) * s, y + (g ? 8 : 26) * s, 30 * s, g ? -14 : 14), G(x - (g ? 88 : 40) * s, y + (g ? 30 : 0) * s, 36 * s, g ? 20 : -8), Z(k.m * .2 - 60 * s, H - 30 * s, 110 * s, g ? 12 : -12), T(W - 70 * s, H * .5, 60 * s, 90 * s)].slice(0, 4);
   },
@@ -130,7 +130,7 @@ export const zine = rakit({
   pahlawan(k, j, ke) {
     const s = k.s, W = k.W, H = k.H, R = Math.min(W, H), o = (x, y, d) => [{ kunci: 'Raster merah', bentuk: [jalur(x, y, d, d, D.titikD(d, d, d / 17, d / 34 * 1.12, (u, v) => { const q = Math.hypot(u - .5, v - .5) * 2; return q > .98 ? 0 : .42 + .58 * v; }), { isi: j === 'bab' ? 'bg2' : 'a1' })] }, { kunci: 'Lingkar biru', bentuk: [bulat(x + d * .07, y + d * .05, d, d, { garis: j === 'bab' ? 'fg' : 'a2', tebal: Math.max(3, d / 70) })] }];
     const pita = (x, y, w, h, p) => ({ kunci: 'Pita', bentuk: [kotak(x, y, w, h, { isi: 'a4/85', putar: p })] });
-    if (j === 'sampul') return k.tegak ? [...o(W * .4, H * .05, W * .54), pita(k.m, H * .3, W * .34, 46 * s, -4)] : [...o(W * .6, H * .13, R * .74), pita(W * .54, H * .74, W * .26, 52 * s, -6)]; if (j === 'bab') return k.tegak ? [...o(W * .3, H * .6, W * .66), pita(W * .06, H * .1, W * .36, 48 * s, -5)] : [...o(W * .62, H * .1, R * .84), pita(W * .6, H * .8, W * .3, 52 * s, 5)];
+    if (j === 'sampul') return k.tegak ? [...o(W * .4, H * .05, W * .54), pita(k.m, H * .3, W * .34, 46 * s, -4)] : [...o(W * .6, H * .13, R * .74), pita(W * .54, H * .74, W * .26, 52 * s, -6)]; if (j === 'bab') return k.tegak ? [...o(W * .3, H * .62, W * .66), pita(W * .08, H * .9, W * .36, 48 * s, -5)] : [...o(W * .62, H * .1, R * .84), pita(W * .6, H * .8, W * .3, 52 * s, 5)];
     if (j === 'penutup') return k.tegak ? [...o(W * .06, H * .62, W * .56), pita(W * .5, H * .86, W * .4, 48 * s, 5)] : [...o(W * .64, H * .3, R * .66), pita(W * .58, H * .2, W * .26, 52 * s, 7)]; return [...o(W - k.m - 74 * s, k.m * .62, 70 * s), pita(W - k.m - 128 * s, k.m * .62 + 48 * s, 84 * s, 20 * s, -8)];
   },
   sampul: (k) => ({ ...(k.tegak ? { x: k.m, y: k.H * .4, w: k.W - 2 * k.m, h: k.H * .5, u: 112 } : { x: k.m, y: k.H * .1, w: k.W * .56, h: k.H * .8, jangkar: 't', u: 106 }), lh: .98, b: 0, geser: [{ x: 8 * k.s, y: 8 * k.s, c: 'a1' }] }),
@@ -145,7 +145,7 @@ export const zine = rakit({
 });
 
 export const poster = rakit({
-  id: 'vintage-poster', babPenuh: 1, nama: { id: 'Poster Lama', en: 'Vintage Poster' }, ket: { id: 'Hangat, klasik', en: 'Warm, classic' }, huruf: { j: 'Bevan', i: 'Crimson Pro', m: 'Crimson Pro' }, ikonGaya: 'fill',
+  id: 'vintage-poster', utuh: 1, babPenuh: 1, nama: { id: 'Poster Lama', en: 'Vintage Poster' }, ket: { id: 'Hangat, klasik', en: 'Warm, classic' }, huruf: { j: 'Bevan', i: 'Crimson Pro', m: 'Crimson Pro' }, ikonGaya: 'fill',
   palet: [
     { n: 'Mentari', bg: 'F6E3BD', bg2: 'FDF3DC', fg: '4A1F10', fg2: '7A4730', a1: 'CF5320', a2: '1E6456', a3: 'A63A1C', a4: 'C98A12', a5: '2C5468', a6: '8D6B3E' },
     { n: 'Pantai', bg: 'D9ECE6', bg2: 'F5FBF8', fg: '123B45', fg2: '3C6570', a1: 'E0633A', a2: '1D7A83', a3: '2D4F8A', a4: 'D39A1A', a5: '7A4A78', a6: '6E8F7C' },
@@ -159,6 +159,7 @@ export const poster = rakit({
   pahlawan(k, j) {
     const s = k.s, W = k.W, H = k.H, R = Math.min(W, H), m = 24 * s, mt = (x, y, r) => ({ kunci: 'Matahari', bentuk: [bulat(x - r, y - r, 2 * r, 2 * r, { isi: j === 'bab' ? 'a3' : 'a1' })] }), bk = [kotak(m, m, W - 2 * m, H - 2 * m, { garis: 'fg', tebal: 5 * s })];
     const alam = (y0) => [{ kunci: 'Gunung', bentuk: [gunung(k, 0, H * y0, W, H * (1 - y0), 'poster', 'a2', 4)] }, { kunci: 'Bukit', bentuk: [bukit(k, 0, H * (y0 + .13), W, H * (.87 - y0), 'poster2', 'a5', 4)] }, { kunci: 'Tanah', bentuk: [bukit(k, 0, H * (y0 + .23), W, H * (.77 - y0), 'poster3', 'a3', 3)] }];
+    if (k.persegi && j !== 'bab' && j !== 'kutipan') return [mt(W * .5, H * .8, W * .2), ...alam(.74), { kunci: 'Bingkai', bentuk: bk }];
     if (j === 'sampul') return k.tegak ? [mt(W * .5, H * .66, W * .3), ...alam(.68), { kunci: 'Bingkai', bentuk: bk }] : [mt(W * .74, H * .5, R * .29), ...alam(.6), { kunci: 'Bingkai', bentuk: bk }]; if (j === 'penutup') return k.tegak ? [mt(W * .5, H * .7, W * .24), ...alam(.72), { kunci: 'Bingkai', bentuk: bk }] : [mt(W * .74, H * .46, R * .2), ...alam(.66), { kunci: 'Bingkai', bentuk: bk }];
     if (j === 'bab') return [mt(W * .5, H * .5, R * .45)]; if (j === 'kutipan') return [mt(W * .5, H * (k.tegak ? .72 : .84), R * .1)]; return [mt(W - k.m - 26 * s, 62 * s + 30 * s, 27 * s), { kunci: 'Sinar kecil', bentuk: [jalur(W - k.m - 72 * s, 62 * s - 16 * s, 92 * s, 92 * s, D.sinarD(46, 46, 46, 14, .42), { vw: 92, vh: 92, isi: 'a4/60' })] }].reverse();
   },

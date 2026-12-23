@@ -15,7 +15,9 @@ export function teks(x, y, w, h, isi, o = {}) {
   return { j: 'teks', x, y, w, h, alinea, f: 'i', u: 24, b: 0, c: 'fg', rata: 'l', jangkar: 'a', lh: 1.25, spasi: 0, jarak: 0, ...o };
 }
 // Baris-baris siap gambar: [{ x, y (garis dasar), u, r:[{s,b,h}], c, f }]
-export function susunBaris(t, F, metrik) {
+// PowerPoint memakai tinggi baris 1,2 x ukuran huruf untuk semua huruf; letak garis dasar mengikuti aturan yang sama.
+export const BARIS = 1.2;
+export function susunBaris(t, F) {
   const out = [], kel = F[t.f] || F.i; let tinggi = 0; const kelompok = [];
   t.alinea.forEach((p, i) => {
     const u = p.u || t.u, b = p.b ?? t.b, f = F[p.f || t.f] || kel, masuk = p.butir ? u * 1.05 : 0, lh = p.lh || t.lh;
@@ -24,9 +26,9 @@ export function susunBaris(t, F, metrik) {
   });
   let y = t.jangkar === 't' ? t.y + (t.h - tinggi) / 2 : t.jangkar === 'b' ? t.y + t.h - tinggi : t.y;
   for (const k of kelompok) {
-    y += k.sela; const m = metrik(k.f, k.b);
+    y += k.sela;
     k.l.forEach((b, i) => {
-      const tb = k.u * k.lh, dasar = y + tb - m.turun * k.u - Math.max(0, (k.lh - m.naik - m.turun) * k.u) * .5, rata = k.p.rata || t.rata;
+      const tb = k.u * k.lh, dasar = y + (k.lh < BARIS ? tb * .8 : tb - .2 * k.u), rata = k.p.rata || t.rata;
       const x = rata === 'c' ? t.x + k.masuk + (t.w - k.masuk) / 2 : rata === 'r' ? t.x + t.w : t.x + k.masuk;
       out.push({ x, y: dasar, atas: y, tb, w: b.w, u: k.u, b: k.b, f: k.f, r: b.r, rata, c: k.p.c || t.c, spasi: t.spasi, butir: i === 0 && k.p.butir ? { x: t.x, c: k.p.butirC || k.p.c || t.c } : null });
       y += tb;
@@ -40,6 +42,12 @@ export function objek(nama, peran, bentuk, o = {}) {
   bentuk = bentuk.flat(9).filter(Boolean); let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
   for (const p of bentuk) { a = Math.min(a, p.x); b = Math.min(b, p.y); c = Math.max(c, p.x + p.w); d = Math.max(d, p.y + p.h); }
   return { nama, peran, bentuk, x: a, y: b, w: c - a, h: d - b, ...o };
+}
+
+// Perbesar/perkecil bentuk terhadap satu titik (tebal garis tetap).
+export function skalaBentuk(p, f, cx, cy) {
+  const X = (v) => cx + (v - cx) * f, Y = (v) => cy + (v - cy) * f, q = { ...p, x: X(p.x), y: Y(p.y), w: p.w * f, h: p.h * f }; if (p.j === 'garis') Object.assign(q, { x1: X(p.x1), y1: Y(p.y1), x2: X(p.x2), y2: Y(p.y2) });
+  if (p.r) q.r = p.r * f; if (p.t) q.t = { ...p.t, u: p.t.u * f }; if (p.j === 'teks') q.u = p.u * f; return q;
 }
 
 // Bilangan acak berbenih: hiasan selalu sama setiap kali digambar.

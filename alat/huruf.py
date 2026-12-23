@@ -74,6 +74,21 @@ def namai(f, keluarga, tebal):
     f['head'].macStyle = 1 if tebal else 0
 
 
+def seragam(f):
+    """Tinggi baris yang sama di hhea, typo, dan win: PowerPoint Windows, Mac, dan LibreOffice memakai tabel yang berbeda."""
+    hh, os2 = f['hhea'], f['OS/2']
+    if os2.fsSelection & 0x80:
+        naik, turun, sela = os2.sTypoAscender, -os2.sTypoDescender, os2.sTypoLineGap
+    else:
+        naik, turun, sela = hh.ascent, -hh.descent, hh.lineGap
+    naik, turun = naik + sela // 2, turun + sela - sela // 2
+    hh.ascent, hh.descent, hh.lineGap = naik, -turun, 0
+    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = naik, -turun, 0
+    os2.usWinAscent, os2.usWinDescent = naik, turun
+    os2.version = max(os2.version, 4)
+    os2.fsSelection |= 0x80
+
+
 def buat(jalur, sumbu, keluarga, tebal):
     f = TTFont(jalur)
     if sumbu:
@@ -83,6 +98,7 @@ def buat(jalur, sumbu, keluarga, tebal):
     o.name_IDs = ['*']; o.notdef_outline = True; o.glyph_names = False; o.hinting = False
     o.drop_tables += ['STAT', 'DSIG', 'MVAR', 'HVAR', 'avar', 'fvar', 'gvar', 'cvar', 'meta']
     s = subset.Subsetter(o); s.populate(unicodes=UNI); s.subset(f)
+    seragam(f)
     namai(f, keluarga, tebal)
     nama = keluarga.replace(' ', '') + ('-Bold' if tebal else '-Regular')
     ttf = os.path.join(KELUAR, nama + '.ttf')

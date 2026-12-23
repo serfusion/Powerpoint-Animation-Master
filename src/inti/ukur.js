@@ -2,8 +2,12 @@
 // dan bisa dihitung sebelum huruf selesai dimuat.
 import H from '../../data/huruf.json';
 const LONGGAR = 1.015;            // sedikit kelonggaran supaya PowerPoint tidak pernah memenggal lebih banyak
+// Huruf yang memang sudah berat tidak pernah ditebalkan lagi (tebal buatan membuatnya kotor).
+const BERAT = new Set(['Archivo Black', 'Bevan']);
+export const tebalNyata = (kel, b) => (b && !BERAT.has(kel) ? 1 : 0);
 const peta = new Map();
 function huruf(kel, tebal) {
+  tebal = tebalNyata(kel, tebal);
   const k = kel + (tebal ? '|b' : ''); let t = peta.get(k); if (t) return t;
   const d = H[kel] || H.Inter, u = (tebal && d.b) || d.r, m = new Map(); let i = 0;
   for (let c = 0x20; c < 0x7F; c++) m.set(c, u.l[i++]); for (let c = 0xA0; c < 0x180; c++) m.set(c, u.l[i++]);

@@ -4,7 +4,7 @@ import * as D from './alat.js';
 
 const ombak = (k, y, h, n, amp, fase, isi, b) => { const W = k.W * 1.02; return jalur(-k.W * .01, y, W, h, D.gelombangD(W, h, n, amp, fase), { isi, bayang: b ? { x: 0, y: -5 * k.s, b: 16 * k.s, c: 'fg/22' } : null }); };
 export const kertas = rakit({
-  id: 'paper-cut', nama: { id: 'Kertas', en: 'Paper Cut' }, ket: { id: 'Berlapis, tenang', en: 'Layered, calm' }, huruf: { j: 'Nunito', i: 'Nunito', m: 'Nunito' },
+  id: 'paper-cut', utuh: 1, nama: { id: 'Kertas', en: 'Paper Cut' }, ket: { id: 'Berlapis, tenang', en: 'Layered, calm' }, huruf: { j: 'Nunito', i: 'Nunito', m: 'Nunito' },
   palet: [
     { n: 'Laut', bg: 'E6F2FC', bg2: 'FFFFFF', fg: '12395E', fg2: '456C90', a1: '1F7BBF', a2: 'E8683C', a3: '18907C', a4: 'D98F0E', a5: '7A5BC7', a6: '4FA8D8', x: ['BFE0F5', '7FC0E6', '3E97D0', '1F6FAE'], y: 'FFB969' },
     { n: 'Bukit', bg: 'F0F6E6', bg2: 'FFFFFF', fg: '24401F', fg2: '557050', a1: '3F8A35', a2: 'DB6B2C', a3: '1C7F8C', a4: 'C78E0B', a5: '8A5AA8', a6: '8DBB62', x: ['D3E7B9', 'A5CF84', '6FAE58', '3F8040'], y: 'FFC857' },
@@ -109,7 +109,7 @@ export const papan = rakit({
 });
 
 export const lukisan = rakit({
-  id: 'ink-wash', nama: { id: 'Lukisan Tinta', en: 'Ink Wash' }, ket: { id: 'Hening, puitis', en: 'Quiet, poetic' }, huruf: { j: 'Cormorant Garamond', i: 'EB Garamond', m: 'EB Garamond' }, ikonGaya: 'duotone',
+  id: 'ink-wash', utuh: 1, nama: { id: 'Lukisan Tinta', en: 'Ink Wash' }, ket: { id: 'Hening, puitis', en: 'Quiet, poetic' }, huruf: { j: 'Cormorant Garamond', i: 'EB Garamond', m: 'EB Garamond' }, ikonGaya: 'duotone',
   palet: [
     { n: 'Kabut', bg: 'F7F6F2', bg2: 'FFFFFF', fg: '20262B', fg2: '57606A', a1: 'B2301E', a2: '37474F', a3: '4F7A6B', a4: '8C6A2F', a5: '5B5F97', a6: '98A3A8' },
     { n: 'Bambu', bg: 'F3F7F1', bg2: 'FFFFFF', fg: '1E2B22', fg2: '55665A', a1: '2F6B45', a2: 'A63D2F', a3: '3D5A6C', a4: '8A6D1F', a5: '6B5B95', a6: '9DB0A1' },
@@ -138,7 +138,7 @@ const TOKOH = ['...kkkk...', '..kkkkkk..', '..ksssks..', '..ssssss..', '...ssss.
 const KOIN = ['..oooo..', '.oyyyyo.', 'oyywwyyo', 'oyywyyyo', 'oyywyyyo', 'oyywyyyo', '.oyyyyo.', '..oooo..'], AWAN = ['....wwww......', '..wwwwwwww.ww.', '.wwwwwwwwwwwww', 'wwwwwwwwwwwwww', '.vvvvvvvvvvvv.'];
 const pik = (kunci, baris, x, y, s, warna, o = {}) => { const g = D.pikselGambar(baris, 10); return { kunci, bentuk: Object.entries(g.d).map(([h, d]) => jalur(x, y, g.w / 10 * s, g.h / 10 * s, d, { vw: g.w, vh: g.h, isi: warna[h], ...o })) }; };
 export const piksel = rakit({
-  id: 'pixel-art', nama: { id: 'Piksel', en: 'Pixel' }, ket: { id: 'Gim 8-bit', en: '8-bit game' }, huruf: { j: 'Jersey 20', i: 'Space Grotesk', m: 'Jersey 20' }, gelap: true, ikonGaya: 'fill',
+  id: 'pixel-art', utuh: 1, nama: { id: 'Piksel', en: 'Pixel' }, ket: { id: 'Gim 8-bit', en: '8-bit game' }, huruf: { j: 'Jersey 20', i: 'Space Grotesk', m: 'Jersey 20' }, gelap: true, ikonGaya: 'fill',
   palet: [
     { n: 'Malam', bg: '191A38', bg2: '2A2C58', fg: 'FFFFFF', fg2: 'C6C8EE', a1: 'FFCB52', a2: '4CD4B0', a3: 'FF7F7F', a4: '6BB8FF', a5: 'D08CFF', a6: '9BDB5B', x: ['3FA66B', '2C7A52', '6B4A2E'] },
     { n: 'Siang', bg: 'CFEBFF', bg2: 'FFFFFF', fg: '16284A', fg2: '465C85', a1: 'E8731A', a2: '1B8F6A', a3: 'D8404F', a4: '1E72D0', a5: '8A4BD0', a6: '5E9C1F', x: ['63C74D', '3E8948', '9A6A3F'] },

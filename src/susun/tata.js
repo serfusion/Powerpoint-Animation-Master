@@ -1,5 +1,5 @@
 // Tata letak: isi slide -> objek-objek siap gambar. Ukuran tulisan sengaja besar; yang tidak muat dipindah ke slide lanjutan.
-import { kotak, bulat, garis, teks, ikon, gambar, jalur, pra, objek, acak } from '../inti/bentuk.js';
+import { kotak, bulat, garis, teks, ikon, gambar, jalur, pra, objek, acak, skalaBentuk } from '../inti/bentuk.js';
 import { bungkus, pas, polos, tinggiTeks, kataTerpanjang, lebarHuruf, uraiGaya, seimbang } from '../inti/ukur.js';
 import { diAtas } from '../inti/warna.js';
 import { busurD } from '../gaya/alat.js';
@@ -318,7 +318,7 @@ export function variasiTersedia(k, s) {
 }
 export function susunSlide(k, s, ke = 0) {
   const t = s.tipe, jenis = t === 'sampul' ? 'sampul' : t === 'bab' ? 'bab' : t === 'penutup' ? 'penutup' : t === 'kutipan' ? 'kutipan' : 'isi', out = []; let hasil;
-  const kk = k.kotakan && jenis !== 'isi' ? { ...k, tegak: true, kotakan: false } : k, lt = k.g.latar(kk, jenis, s), ph = (k.g.pahlawan(kk, jenis, ke, s) || []).filter(Boolean).map((p) => objek('!!' + p.kunci, 'hias', p.bentuk, { morf: p.kunci, diam: 1 }));
+  const kk = k.kotakan && jenis !== 'isi' ? { ...k, tegak: true, kotakan: false, persegi: true } : k, kecil = k.kotakan && !k.g.utuh ? { sampul: [.72, k.W - k.m * .6, k.m * .3], bab: [.8, k.W * .7, k.H], penutup: [.86, k.W * .4, k.H] }[jenis] : null, lt = k.g.latar(kk, jenis, s), ph = (k.g.pahlawan(kk, jenis, ke, s) || []).filter(Boolean).map((p) => objek('!!' + p.kunci, 'hias', kecil ? p.bentuk.flat(9).filter(Boolean).map((q) => skalaBentuk(q, ...(jenis !== 'sampul' && q.y + q.h / 2 < k.H * .45 ? [.8, k.W - k.m * .6, k.m * .3] : kecil))) : p.bentuk, { morf: p.kunci, diam: 1 }));
   if (t === 'sampul') hasil = sampul(kk, s); else if (t === 'penutup') hasil = sampul(kk, s, true); else if (t === 'bab') hasil = bab(kk, s); else if (t === 'kutipan') hasil = kutipan(kk, s);
   else {
     const y = kepala(k, s, out), A = wilayah(k, y), v = variasiTersedia(k, s), pilih = v[(((s.varian ?? ke) % v.length) + v.length) % v.length];

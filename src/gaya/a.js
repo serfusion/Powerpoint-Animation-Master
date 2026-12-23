@@ -3,7 +3,7 @@ import { rakit, aks, kotak, bulat, ikon, garis, teks, pra, jalur, diAtas } from 
 import * as D from './alat.js';
 
 export const swiss = rakit({
-  id: 'swiss-minimal', babPenuh: 1, nama: { id: 'Swiss', en: 'Swiss' }, ket: { id: 'Bersih, tegas', en: 'Clean, bold' }, huruf: { j: 'Inter Tight', i: 'Inter Tight', m: 'Inter Tight' }, ikonGaya: 'bold',
+  id: 'swiss-minimal', utuh: 1, babPenuh: 1, nama: { id: 'Swiss', en: 'Swiss' }, ket: { id: 'Bersih, tegas', en: 'Clean, bold' }, huruf: { j: 'Inter Tight', i: 'Inter Tight', m: 'Inter Tight' }, ikonGaya: 'bold',
   palet: [
     { n: 'Merah', bg: 'FFFFFF', bg2: 'F3F3F4', fg: '111113', fg2: '5E5E66', a1: 'E30B2C', a2: '111113', a3: '1F6FEB', a4: 'F2A900', a5: '0B8A5B', a6: '9A9AA3' },
     { n: 'Biru', bg: 'FFFFFF', bg2: 'F1F4F9', fg: '0D1220', fg2: '566076', a1: '0A48FF', a2: '0D1220', a3: 'FF5A36', a4: 'F5B700', a5: '00936F', a6: '98A1B3' },
@@ -14,7 +14,7 @@ export const swiss = rakit({
   pahlawan(k, j) {
     const s = k.s, W = k.W, H = k.H, b = (cx, cy, r) => [{ kunci: 'Bulatan', bentuk: [bulat(cx - r, cy - r, 2 * r, 2 * r, { isi: 'a1' })] }];
     if (j === 'sampul') return k.tegak ? b(W * .7, H * .2, W * .42) : b(W * .83, H * .36, H * .47); if (j === 'bab') return b(W / 2, H / 2, Math.hypot(W, H) * .56);
-    if (j === 'penutup') return k.tegak ? b(W * .2, H * .82, W * .5) : b(W * .9, H * .95, H * .62); if (j === 'kutipan') return b(W - k.m - 40 * s, k.m + 40 * s, 40 * s); return b(W - k.m - 20 * s, k.m * .82 + 30 * s, 20 * s);
+    if (j === 'penutup') return k.persegi ? b(W * .16, H * .92, W * .38) : k.tegak ? b(W * .2, H * .82, W * .5) : b(W * .9, H * .95, H * .62); if (j === 'kutipan') return b(W - k.m - 40 * s, k.m + 40 * s, 40 * s); return b(W - k.m - 20 * s, k.m * .82 + 30 * s, 20 * s);
   },
   sampul: (k) => k.tegak ? { x: k.m, y: k.H * .42, w: k.W - 2 * k.m, h: k.H * .5, jangkar: 'b', u: 104, lh: .98, spasi: -.035 } : { x: k.m, y: k.m, w: k.W * .66, wSub: .68, h: k.H - 2 * k.m, jangkar: 'b', u: 118, lh: .97, spasi: -.035 },
   penutup: (k) => ({ x: k.m, y: k.m, w: k.W * (k.tegak ? .86 : .6), h: k.H - 2 * k.m, jangkar: 'a', u: 118, lh: .97, spasi: -.035 }),
@@ -45,7 +45,7 @@ export const lembut = rakit({
     const s = k.s, W = k.W, H = k.H, o = (kunci, cx, cy, r, c) => ({ kunci, bentuk: [bulat(cx - r, cy - r, 2 * r, 2 * r, { isi: c })] }), p = (cx, cy, z, put, c) => ({ kunci: 'Kotak bulat', bentuk: [kotak(cx - z / 2, cy - z / 2, z, z, { r: z * .28, isi: c, putar: put })] });
     if (j === 'sampul') return k.tegak ? [o('Bola besar', W * .82, H * .14, W * .46, 'a1'), o('Bola kecil', W * .26, H * .3, W * .13, 'a4'), p(W * .62, H * .33, W * .2, 18, 'a2')] : [o('Bola besar', W * .86, H * .42, H * .5, 'a1'), o('Bola kecil', W * .65, H * .8, H * .13, 'a4'), p(W * .7, H * .2, H * .2, 18, 'a2')];
     if (j === 'bab') return [o('Bola besar', W * .5, H * .5, Math.hypot(W, H) * .56, 'a1'), o('Bola kecil', W * .88, H * .2, Math.min(W, H) * .16, 'a4'), p(W * .8, H * .74, Math.min(W, H) * .3, -14, 'a2')];
-    if (j === 'penutup') return k.tegak ? [o('Bola besar', W * .2, H * .96, W * .46, 'a1'), o('Bola kecil', W * .84, H * .8, W * .11, 'a4'), p(W * .8, H * .16, W * .24, 24, 'a2')] : [o('Bola besar', W * .94, H * .98, H * .62, 'a1'), o('Bola kecil', W * .9, H * .22, H * .11, 'a4'), p(W * .68, H * .86, H * .2, 40, 'a2')];
+    if (j === 'penutup') return k.tegak ? [o('Bola besar', W * .2, H * .96, W * .46, 'a1'), o('Bola kecil', W * .84, H * .82, W * .11, 'a4'), p(W * .72, H * .6, W * .22, 24, 'a2')] : [o('Bola besar', W * .94, H * .98, H * .62, 'a1'), o('Bola kecil', W * .9, H * .22, H * .11, 'a4'), p(W * .68, H * .86, H * .2, 40, 'a2')];
     const g = ke % 2; return [o('Bola besar', W * (g ? 1.0 : 1.015), H * (g ? .01 : .985), 118 * s, 'a1+78'), o('Bola kecil', W * (g ? .905 : .965), H * (g ? .03 : .83), 20 * s, 'a4+25'), p(W * (g ? .972 : .905), H * (g ? .19 : .965), 40 * s, g ? 20 : 40, 'a2+35')].map((z) => (k.g.gelap ? z : z));
   },
   sampul: (k) => k.tegak ? { x: k.m, y: k.H * .43, w: k.W - 2 * k.m, h: k.H * .46, jangkar: 'a', u: 92, lh: 1.08 } : { x: k.m, y: k.H * .12, w: k.W * .53, h: k.H * .76, jangkar: 't', u: 92, lh: 1.08 },
@@ -56,7 +56,7 @@ export const lembut = rakit({
 });
 
 export const kaca = rakit({
-  id: 'glassmorphism', babPenuh: 1, nama: { id: 'Kaca', en: 'Glass' }, ket: { id: 'Bening, bercahaya', en: 'Frosted, luminous' }, huruf: { j: 'Outfit', i: 'Outfit', m: 'Outfit' }, gelap: true,
+  id: 'glassmorphism', utuh: 1, babPenuh: 1, nama: { id: 'Kaca', en: 'Glass' }, ket: { id: 'Bening, bercahaya', en: 'Frosted, luminous' }, huruf: { j: 'Outfit', i: 'Outfit', m: 'Outfit' }, gelap: true,
   palet: [
     { n: 'Aurora', bg: '2A1465', bg2: '43288C', fg: 'FFFFFF', fg2: 'DDD4FF', a1: '5CE1F2', a2: 'FFE27A', a3: 'FF9CCB', a4: '7CF0C0', a5: 'C6B4FF', a6: 'FFB38A', x: ['4B2BD6', '7B3AED', 'D9468F'] },
     { n: 'Samudra', bg: '06294A', bg2: '0E4672', fg: 'FFFFFF', fg2: 'CDE6FA', a1: '7DF0E0', a2: 'FFE08A', a3: '8FC7FF', a4: 'FFB199', a5: 'B9C6FF', a6: 'A6F2A9', x: ['0B3C8C', '0E7FB8', '12B5A6'] },

@@ -2,7 +2,7 @@
 import { cssWarna, hexWarna, uraiWarna } from './warna.js';
 import { uraiJalur, tulisJalur } from './jalur.js';
 import { susunBaris } from './bentuk.js';
-import { metrik } from './ukur.js';
+import { tebalNyata } from './ukur.js';
 let no = 0;
 const N = (n) => +(+n).toFixed(2);
 const X = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,12 +32,12 @@ const putar = (p) => (p.putar || p.balik ? ` transform="${p.putar ? `rotate(${p.
 
 export const kotakTeks = (p) => { const t = p.t, s = t.sisip ?? 6; return { u: 24, b: 0, c: 'fg', f: 'i', rata: 'c', jangkar: 't', lh: 1.15, spasi: 0, jarak: 0, ...t, j: 'teks', x: p.x + s, y: p.y + s, w: p.w - 2 * s, h: p.h - 2 * s }; };
 function tulisan(t, K, defs) {
-  const { baris } = susunBaris(t, K.F, metrik); let s = '';
+  const { baris } = susunBaris(t, K.F); let s = '';
   for (const b of baris) {
     if (!b.r.length && !b.butir) continue; const jk = b.rata === 'c' ? 'middle' : b.rata === 'r' ? 'end' : 'start';
-    const dasar = `font-family="'${b.f}',${K.cadang || 'sans-serif'}" font-size="${N(b.u)}" font-weight="${b.b ? 700 : 400}"${t.miring ? ' font-style="italic"' : ''}${b.spasi ? ` letter-spacing="${N(b.spasi * b.u)}"` : ''}`;
+    const dasar = `font-family="'${b.f}',${K.cadang || 'sans-serif'}" font-size="${N(b.u)}" font-weight="${tebalNyata(b.f, b.b) ? 700 : 400}"${t.miring ? ' font-style="italic"' : ''}${b.spasi ? ` letter-spacing="${N(b.spasi * b.u)}"` : ''}`;
     if (b.butir) s += `<circle cx="${N(b.butir.x + b.u * .28)}" cy="${N(b.y - b.u * .3)}" r="${N(b.u * .13)}" fill="${cssWarna(b.butir.c, K.pal)}"/>`;
-    const isi = b.r.map((r) => (r.b && !b.b) || r.h ? `<tspan${r.b && !b.b ? ' font-weight="700"' : ''}${r.h ? ` fill="${cssWarna(t.cSorot || 'a1', K.pal)}"` : ''}>${X(r.s)}</tspan>` : X(r.s)).join('');
+    const isi = b.r.map((r) => (r.b && !b.b) || r.h ? `<tspan${r.b && !b.b && tebalNyata(b.f, 1) ? ' font-weight="700"' : ''}${r.h ? ` fill="${cssWarna(t.cSorot || 'a1', K.pal)}"` : ''}>${X(r.s)}</tspan>` : X(r.s)).join('');
     const atr = `x="${N(b.x)}" y="${N(b.y)}" text-anchor="${jk}" xml:space="preserve" ${dasar}`;
     if (t.geser) for (const g of t.geser) s += `<text ${atr} transform="translate(${N(g.x)} ${N(g.y)})" fill="${cssWarna(g.c, K.pal)}">${isi}</text>`;
     s += `<text ${atr} fill="${cssWarna(b.c, K.pal, t.op ?? 1)}">${isi}</text>`;
