@@ -66,7 +66,7 @@ export class Pemutar {
   get sisa() { return this.R ? this.R.grup.length - this.ke : 0; }
   // Klik penonton: percepat yang sedang berjalan, lalu grup berikutnya, lalu slide berikutnya.
   async lanjut() {
-    if (this.jalan) { this.henti(); const l = lapisSlide(this.adegan(this.i), this.K(this.adegan(this.i)), this.i), sisa = this.R?.grup.slice(this.ke) || []; for (const g of sisa) for (const e of g.isi) if (animasi(e.k)?.c === 'entrance') l._obj.get(e.id).style.visibility = 'hidden'; this.el.replaceChildren(l); this.lapis = l; if (!sisa.length) return 'usai'; return 'lompat'; }
+    if (this.jalan) { this.henti(); while (this.R?.grup[this.ke] && !this.R.grup[this.ke].klik) this.ke++; const l = lapisSlide(this.adegan(this.i), this.K(this.adegan(this.i)), this.i), sisa = this.R?.grup.slice(this.ke) || []; for (const g of sisa) for (const e of g.isi) if (animasi(e.k)?.c === 'entrance') l._obj.get(e.id).style.visibility = 'hidden'; this.el.replaceChildren(l); this.lapis = l; if (!sisa.length) return 'usai'; return 'lompat'; }
     if (this.R && this.ke < this.R.grup.length) { const t = this.token; this.jalan = true; do { if (!(await this.grup(this.ke++, t))) return 'putus'; } while (this.R.grup[this.ke] && !this.R.grup[this.ke].klik); this.jalan = false; this.o.saatGrup?.(this.ke, this.R.grup.length); if (this.ke >= this.R.grup.length) this.o.saatSelesai?.(this.i); return 'grup'; }
     if (this.i < this.deck.slides.length - 1) { await this.putar(this.i + 1, { dari: this.i }); return 'slide'; } return 'habis';
   }

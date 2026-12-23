@@ -18,7 +18,7 @@ import { panelGerak, lepasGerak, segarGerak } from './laku.js';
 import { Sunting } from './sunting.js';
 import { pulau } from './pulau.js';
 const TAB = [['isi', 'tabIsi', 'pencil-simple'], ['gaya', 'tabGaya', 'palette'], ['gerak', 'tabGerak', 'sparkle']];
-// ikon: pencil-simple palette sparkle
+// ikon: pencil-simple palette sparkle cursor-text
 export function buatStudio({ pulang, tayangkan, unduh, tombolTema }) {
   const bingkai = h('div.bingkai'), wadah = h('div'), area = h('div.area', bingkai); bingkai.append(wadah); const pem = new Pemutar(wadah, { sumber, saatSelesai: () => tombolPutar() }), hitung = h('span.hitung'), pita = h('div.pita', { role: 'listbox', 'aria-label': t('slide') }), cincin = penanda(pita), panel = h('div.panel-isi', { id: 'panel-isi', role: 'tabpanel' });
   const tombol = (n, k, f, x = '') => h('button.tb-ikon', { type: 'button', kelas: x, 'aria-label': t(k), title: t(k), onclick: f }, ik(n)), bU = tombol('arrow-u-up-left', 'urungkan', urungkan), bR = tombol('arrow-u-up-right', 'ulangi', ulangi), bL = tombol('caret-left', 'sebelum', () => pilih(S.i - 1), 'sembunyi-hp'), bN = tombol('caret-right', 'sesudah', () => pilih(S.i + 1), 'sembunyi-hp'), bP = h('button.tb.lembut.putar', { type: 'button', 'aria-label': t('putar'), onclick: () => putar() }, ik('play'), h('span', t('putar'))), bA = tombol('shuffle', 'acak', acak), bG = tombol('copy', 'gandakan', gandakan), bH = tombol('trash', 'hapusSlide', hapus), judul = h('span.judul-deck'), bUnduh = h('button.tb.biru.unduhkan', { type: 'button', 'aria-label': t('unduh'), onclick: () => unduh(bUnduh) }, ik('download-simple'), h('span', t('unduh')));
@@ -75,7 +75,7 @@ export function buatStudio({ pulang, tayangkan, unduh, tombolTema }) {
     el, pem, bingkai,
     async mulai() { const g = cariGaya(S.deck.gaya); await Promise.all([muatIkon(g.ikonGaya), pem.pasang(S.deck), siapkanGambar(S.deck)]); pem.tampil(S.i); latar(); muatGerak().catch(() => 0); muatIkon('bold').then(() => { if (kini === 'isi') segarIsi({}); }); },
     siap() { S.mini = () => { try { const x = pem.adegan(0); return lukisSlide(x, pem.K(x), { lebar: 440 }).toDataURL('image/jpeg', .82); } catch { return ''; } }; ukur(); mini.forEach((m) => m.e.remove()); mini.clear(); susunPita({ awal: 1 }); lukisSemua(); kini = null; bukaTab(S.tab || 'isi', true); tombolPutar(); penuh(); tandaiPita(true); },
-    putar, sesudahTayang(i) { if (i !== S.i) pilih(i); }, tutup() { sunting.selesai(); pem.henti(); if (kini) PANEL[kini][1](); kini = null; document.documentElement.classList.remove('mengetik'); }, hancur() { lepas.forEach((f) => f()); removeEventListener('keydown', tombolKunci); removeEventListener('resize', ukur); },
+    petunjuk() { sunting.tunjuk(); pulau(t('ketukTeks'), { ikon: 'cursor-text', lama: 3200 }); }, putar, sesudahTayang(i) { if (i !== S.i) pilih(i); }, tutup() { sunting.selesai(); pem.henti(); if (kini) PANEL[kini][1](); kini = null; document.documentElement.classList.remove('mengetik'); }, hancur() { lepas.forEach((f) => f()); removeEventListener('keydown', tombolKunci); removeEventListener('resize', ukur); },
   };
 }
 void [jeda, KURVA, siar, transisiSlide];
